@@ -994,30 +994,23 @@ class DesktopController:
     # -------------------------------------------------------------------------
 
     def generate_activity_receipt(self, task_name: str, steps_log: List[Dict[str, Any]], success: bool) -> Dict[str, Any]:
-        """Generates an immutable cryptographic Activity Receipt for desktop operations."""
-        timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        receipt_id = f"rec_desktop_{secrets.token_hex(8)}"
+        """Activity Receipt for desktop operations.
 
-        payload_to_hash = {
-            "receipt_id": receipt_id,
-            "timestamp": timestamp,
-            "task_name": task_name,
-            "steps_count": len(steps_log),
-            "success": success,
-        }
-        canonical = json.dumps(payload_to_hash, sort_keys=True)
-        sig = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-
-        return {
-            "receipt_id": receipt_id,
-            "timestamp": timestamp,
+        "signature" is an unkeyed SHA-256 checksum of every other field. It catches accidental
+        changes, but anyone who edits a receipt can recompute it.
+        """
+        receipt = {
+            "receipt_id": f"rec_desktop_{secrets.token_hex(8)}",
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "task": task_name,
             "steps": steps_log,
             "success": success,
-            "signature": sig,
             "platform": "Windows 11 / x64",
             "verifier": "AegisBot Policy Engine (Local Host)",
         }
+        canonical = json.dumps(receipt, sort_keys=True, default=str)
+        receipt["signature"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        return receipt
 
 
 # Singleton instance

@@ -121,7 +121,7 @@ class MultistepPlanner:
                     "step_id": 5,
                     "type": "AUDIT_RECEIPT",
                     "title": "Verify file integrity and generate Activity Receipt",
-                    "description": "Computes SHA-256 hash of created artifact and generates tamper-evident audit receipt.",
+                    "description": "Computes SHA-256 hash of created artifact and generates an audit receipt with a checksum.",
                     "params": {"filename": filename},
                     "requires_approval": False,
                     "category": "AUDIT",
@@ -185,10 +185,14 @@ class MultistepPlanner:
         # ---------------------------------------------------------------------
         # Pattern 3: Desktop App Write & Save
         # ---------------------------------------------------------------------
+        # Where the text ends and the save instruction begins.
+        save_tail = (r"(?:,|\band\b|\bthen\b)\s*(?:then\s+)?save\b(?:\s+it\b)?"
+                     r"(?:\s+as\s+{name})?(?=\s+in\s|\s*[.!]?$)")
         pattern_write = re.search(
             r"(?:open\s+(notepad|word|excel)\s*(?:and|,)\s*)?"
-            r"write\s+(?:the\s+message\s+|text\s+)?(?:\'([^\']+)\'|\"([^\"]+)\"|“([^”]+)”|(.+?))\s*"
-            r"(?:and\s+save\s+(?:it\s+)?(?:as\s+([\w.-]+))?)?",
+            r"write\s+(?:the\s+message\s+|text\s+)?"
+            r"(?:\'([^\']+)\'|\"([^\"]+)\"|“([^”]+)”|(.+?)(?=\s*" + save_tail.format(name=r"[\w.-]+") + r"|\s*$))"
+            r"(?:\s*" + save_tail.format(name=r"([\w.-]+)") + r")?",
             clean_cmd,
             re.IGNORECASE,
         )
@@ -196,7 +200,7 @@ class MultistepPlanner:
             app = (pattern_write.group(1) or "notepad").lower().strip()
             msg = pattern_write.group(2) or pattern_write.group(3) or pattern_write.group(4) or pattern_write.group(5)
             msg = msg.strip()
-            raw_fn = pattern_write.group(6)
+            raw_fn = (pattern_write.group(6) or "").rstrip(".") or None
             ext = ".docx" if app == "word" else (".xlsx" if app == "excel" else ".txt")
             filename = raw_fn or f"note_{int(time.time())}{ext}"
             if not filename.endswith(ext):

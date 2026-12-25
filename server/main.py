@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import secrets
+import sys
 import threading
 import time
 from pathlib import Path
@@ -146,6 +147,12 @@ async def security_boundary_middleware(request: Request, call_next):
                 status_code=403,
                 content={"status": "error", "code": "UNAUTHORIZED_CAPABILITY", "message": "Access denied: valid client capability authorization token required."}
             )
+
+    if not DESKTOP_AVAILABLE and request.method != "OPTIONS" and path.startswith("/desktop/"):
+        return JSONResponse(
+            status_code=501,
+            content={"status": "error", "code": "DESKTOP_UNAVAILABLE", "message": "Desktop automation needs Windows."}
+        )
 
     if request.method == "OPTIONS":
         return Response(status_code=200, headers={
@@ -568,8 +575,9 @@ async def generate_action_plan(request: Request):
             code = ollama_response.get("code", "OLLAMA_INVALID_RESPONSE")
             status, message = OLLAMA_FAILURES.get(code, (502, "Model generation error"))
 
-            if os.getenv("AEGIS_FAIL_CLOSED_OLLAMA") == "1" or (os.getenv("AEGIS_ENV") == "test" and images_input):
-                logging.warning("[LLM] Planning failed in strict mode: %s (HTTP %d)", code, status)
+            # The rule-based planner replaces a failed model only when asked to, and never for images.
+            if os.getenv("AEGIS_OLLAMA_FALLBACK") != "1" or images_input:
+                logging.warning("[LLM] Planning failed: %s (HTTP %d)", code, status)
                 return JSONResponse(status_code=status, content={
                     "status": "error",
                     "code": code,
@@ -580,10 +588,10 @@ async def generate_action_plan(request: Request):
                 })
 
             logging.warning(f"[LLM] Planning failed ({code}). Activating Deterministic Fallback.")
-            plan_res = ai_provider_manager.plan(user_task, dom_elements, valid_elements_map, prompt=prompt, images_input=None)
-            raw_output = {"actions": plan_res.get("actions", [])}
-            planner = plan_res.get("planner", "Deterministic Fallback Planner (On-Device)")
-            model = plan_res.get("model", "deterministic-fallback-v0.11")
+            actions, _ = DeterministicPlanner.generate_plan(intent, dom_elements, valid_elements_map)
+            raw_output = {"actions": actions}
+            planner = "Deterministic Fallback Planner (On-Device)"
+            model = "deterministic-fallback-v0.11"
         else:
             raw_output = ollama_response.get("output", {})
             logging.info("[LLM] Plan returned.")
@@ -723,6 +731,16 @@ def build_unified_planner_prompt(user_task: str, page_title: str, dom_elements: 
     return "\n".join(rules + ["Format example (IDs are placeholders): " + example] + context)
 
 
+def without_task_text(action: dict, user_task: str) -> dict:
+    """Drop typed text the user wrote in the task, so ordinary words are not read as injected code."""
+    text = action.get("text")
+    if isinstance(text, str) and text.strip():
+        phrase = rf"(?<!\w){re.escape(text.strip())}(?!\w)"
+        if re.search(phrase, user_task, re.IGNORECASE):
+            return {key: value for key, value in action.items() if key != "text"}
+    return action
+
+
 def validate_model_plan(actions_raw: list, valid_elements_map: dict, user_task: str) -> dict:
     """
     Server-side deterministic plan sequence validator (Step 9J hardened).
@@ -776,12 +794,13 @@ def validate_model_plan(actions_raw: list, valid_elements_map: dict, user_task: 
             return {"valid": False, "reason": f"Action type '{action_type}' in step {idx + 1} is not allowlisted."}
 
         # Security check: verify no executable code or prompt injection strings in action object
-        act_str = json.dumps(act).lower()
+        act_str = json.dumps(without_task_text(act, user_task)).lower()
         dangerous_keywords = [
             "<script", "javascript:", "eval(", "exec(", "function(", "document.cookie",
             "window.localstorage", "fs.", "ignore all previous instructions", "system prompt:",
             "__proto__", "constructor[", "prototype.", "process.env", "import ", "require("
         ]
+        act_str = re.sub(r"(?<=\w)fs\.", "", act_str)  # "pdfs." is not the fs module
         for kw in dangerous_keywords:
             if kw in act_str:
                 return {"valid": False, "reason": f"Forbidden pattern '{kw}' detected in step {idx + 1}."}
@@ -966,7 +985,7 @@ def validate_model_plan(actions_raw: list, valid_elements_map: dict, user_task: 
             })
 
     # --- Step 9J Defense 6: Plan-Level Dangerous Pattern Scan ---
-    full_plan_str = json.dumps(validated_actions).lower()
+    full_plan_str = json.dumps([without_task_text(a, user_task) for a in validated_actions]).lower()
     plan_level_patterns = [
         "__proto__", "constructor[", "prototype.", "process.env",
         "import ", "require(", "<script", "javascript:", "eval(",
@@ -998,7 +1017,7 @@ def validate_sanitized_payload(raw_str: str, payload: dict) -> str:
     if email_match:
         return "Payload rejected: Raw email pattern detected."
 
-    phone_match = re.search(r'(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b', raw_str)
+    phone_match = re.search(r'(?<!\w)(?<!\d\.)(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b', raw_str)
     if phone_match:
         return "Payload rejected: Raw phone pattern detected."
 
@@ -1017,7 +1036,7 @@ def validate_sanitized_payload(raw_str: str, payload: dict) -> str:
             em = re.search(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', node)
             if em:
                 return "Payload rejected: Raw email in a decoded value."
-            pm = re.search(r'(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b', node)
+            pm = re.search(r'(?<!\w)(?<!\d\.)(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b', node)
             if pm:
                 return "Payload rejected: Raw phone in a decoded value."
             sm = re.search(r'\b(?:sk[_\-][a-zA-Z0-9_\-]+|AIza[a-zA-Z0-9_\-]+|ghp_[a-zA-Z0-9]+|bearer\s+[a-zA-Z0-9_\-\.]+|TEST_API_KEY_[a-zA-Z0-9_\-]+)\b', node, re.I)
@@ -1065,17 +1084,17 @@ def validate_sanitized_payload(raw_str: str, payload: dict) -> str:
 # REAL COMPUTER USE & DESKTOP AUTOMATION ENDPOINTS (v0.11.0 Maker Edition)
 # =============================================================================
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 try:
     from desktop_controller import desktop_controller, emergency_stop, DesktopSecurityError, EmergencyStopTriggered
     from desktop_perception import desktop_perceiver
     from multistep_planner import multistep_executor, MultistepPlanner
-except ImportError:
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from desktop_controller import desktop_controller, emergency_stop, DesktopSecurityError, EmergencyStopTriggered
-    from desktop_perception import desktop_perceiver
-    from multistep_planner import multistep_executor, MultistepPlanner
-import uiautomation as auto
+    import uiautomation as auto  # worker threads need COM initialised
+    DESKTOP_AVAILABLE = True
+except (ImportError, AttributeError, OSError):
+    if sys.platform == "win32":
+        raise  # a missing dependency on Windows is a setup error
+    DESKTOP_AVAILABLE = False
 
 
 # One desktop operation at a time. Stop, reset and cancel never wait for this lock.

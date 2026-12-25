@@ -11,6 +11,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 from server.main import app, health_check, get_config, generate_action_plan
 
+class BrowserlessRequest:
+    headers = {}
+
 class MockRequest:
     def __init__(self, payload_dict):
         self._body = json.dumps(payload_dict).encode("utf-8")
@@ -20,7 +23,7 @@ class MockRequest:
 
 async def run_tests():
     # 1. Health check
-    h = health_check()
+    h = health_check(BrowserlessRequest())
     assert h["status"] == "AegisBot test server running"
     print("✅ Health check passed")
 
