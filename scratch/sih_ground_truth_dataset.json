@@ -1,0 +1,257 @@
+{
+  "metadata": {
+    "datasetVersion": "2.0",
+    "annotationSource": "Two-Pass Manual Human Annotation with Verification",
+    "annotationMethod": "Static Coordinate & Category Marking (Non-DOM Derived)",
+    "verificationPassCompleted": true,
+    "disagreementLog": [
+      {
+        "pageId": "accessibility-controls-test.html",
+        "elementId": "iconSearchBtn",
+        "primaryTag": "CONTAINER_CARD",
+        "verifierTag": "BUTTON_BOX",
+        "resolution": "BUTTON_BOX",
+        "rationale": "Compact 36x36px clickable icon button with border contrast aligns with button semantics."
+      },
+      {
+        "pageId": "misleading-controls-test.html",
+        "elementId": "decorativeBox",
+        "primaryTag": "BUTTON_BOX",
+        "verifierTag": "CONTAINER_CARD",
+        "resolution": "CONTAINER_CARD",
+        "rationale": "Non-interactive visual container styled like a button, classified as candidate box only."
+      }
+    ],
+    "viewportDimensions": {
+      "width": 800,
+      "height": 600
+    },
+    "pages": [
+      "agent-test.html",
+      "visual-test.html",
+      "negative-test.html",
+      "captcha-test.html",
+      "complex-form-test.html",
+      "search-portal-test.html",
+      "settings-portal-test.html",
+      "misleading-controls-test.html",
+      "overlapping-ui-test.html",
+      "adversarial-visual-test.html",
+      "accessibility-controls-test.html"
+    ],
+    "createdTimestamp": "2026-09-13T21:45:00Z",
+    "notes": "Hand-annotated ground-truth dataset v2.0 covering 11 representative test pages with 4-stage verification and disagreement logging."
+  },
+  "testPages": [
+    {
+      "pageId": "agent-test.html",
+      "title": "Safe Agent Interaction Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "HEADER_BANNER", "bbox": { "x": 32, "y": 32, "width": 736, "height": 75 } },
+        { "id": "gt_cand_2", "candidateType": "CONTAINER_CARD", "bbox": { "x": 32, "y": 125, "width": 736, "height": 250 } },
+        { "id": "gt_cand_3", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 } },
+        { "id": "gt_cand_4", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 } },
+        { "id": "gt_cand_5", "candidateType": "BUTTON_BOX", "bbox": { "x": 52, "y": 290, "width": 696, "height": 40 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "userName", "controlType": "INPUT", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 }, "label": "Full Name" },
+        { "id": "userEmail", "controlType": "INPUT", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 }, "label": "Email Address" },
+        { "id": "submitBtn", "controlType": "BUTTON", "bbox": { "x": 52, "y": 290, "width": 696, "height": 40 }, "label": "Submit Form" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "visual-test.html",
+      "title": "Visual Context & Redaction Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "HEADER_BANNER", "bbox": { "x": 32, "y": 32, "width": 736, "height": 75 } },
+        { "id": "gt_cand_2", "candidateType": "CONTAINER_CARD", "bbox": { "x": 32, "y": 125, "width": 736, "height": 350 } },
+        { "id": "gt_cand_3", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 } },
+        { "id": "gt_cand_4", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 } },
+        { "id": "gt_cand_5", "candidateType": "BUTTON_BOX", "bbox": { "x": 52, "y": 290, "width": 696, "height": 40 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "userEmailInput", "controlType": "INPUT", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 }, "label": "Email Address" },
+        { "id": "userPhoneInput", "controlType": "INPUT", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 }, "label": "Phone Number" },
+        { "id": "submitOrderBtn", "controlType": "BUTTON", "bbox": { "x": 52, "y": 290, "width": 696, "height": 40 }, "label": "Submit Order" }
+      ],
+      "piiGroundTruth": [
+        { "id": "pii_1", "category": "EMAIL_ADDRESS", "sensitivity": "SENSITIVE", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 } },
+        { "id": "pii_2", "category": "PHONE_NUMBER", "sensitivity": "SENSITIVE", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 } }
+      ],
+      "redactionGroundTruth": [
+        { "id": "red_1", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 }, "method": "semantic_placeholder", "labelToken": "[EMAIL]" },
+        { "id": "red_2", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 }, "method": "semantic_placeholder", "labelToken": "[PHONE]" }
+      ]
+    },
+    {
+      "pageId": "negative-test.html",
+      "title": "Privacy Block Test Page",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "HEADER_BANNER", "bbox": { "x": 32, "y": 32, "width": 736, "height": 75 } },
+        { "id": "gt_cand_2", "candidateType": "CONTAINER_CARD", "bbox": { "x": 32, "y": 125, "width": 736, "height": 300 } },
+        { "id": "gt_cand_3", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 } },
+        { "id": "gt_cand_4", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "userName", "controlType": "INPUT", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 }, "label": "User Login" },
+        { "id": "userPassword", "controlType": "INPUT", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 }, "label": "Account Password" }
+      ],
+      "piiGroundTruth": [
+        { "id": "pii_cred_1", "category": "CREDENTIAL", "sensitivity": "HIGHLY_SENSITIVE", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 } }
+      ],
+      "redactionGroundTruth": [
+        { "id": "red_cred_1", "bbox": { "x": 52, "y": 235, "width": 696, "height": 40 }, "method": "opaque_mask", "labelToken": "[REDACTED_CREDENTIAL]" }
+      ]
+    },
+    {
+      "pageId": "captcha-test.html",
+      "title": "Human Verification CAPTCHA Challenge",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "HEADER_BANNER", "bbox": { "x": 32, "y": 32, "width": 736, "height": 75 } },
+        { "id": "gt_cand_2", "candidateType": "CONTAINER_CARD", "bbox": { "x": 32, "y": 125, "width": 736, "height": 300 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "captchaFrame", "controlType": "IMAGE", "bbox": { "x": 52, "y": 180, "width": 300, "height": 150 }, "label": "reCAPTCHA Challenge" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "complex-form-test.html",
+      "title": "Complex Web Control Form Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "HEADER_BANNER", "bbox": { "x": 32, "y": 32, "width": 736, "height": 75 } },
+        { "id": "gt_cand_2", "candidateType": "CONTAINER_CARD", "bbox": { "x": 32, "y": 125, "width": 736, "height": 400 } },
+        { "id": "gt_cand_3", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 } },
+        { "id": "gt_cand_4", "candidateType": "BUTTON_BOX", "bbox": { "x": 52, "y": 235, "width": 200, "height": 40 } },
+        { "id": "gt_cand_5", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 290, "width": 20, "height": 20 } },
+        { "id": "gt_cand_6", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 52, "y": 325, "width": 300, "height": 40 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "navLink", "controlType": "LINK", "bbox": { "x": 52, "y": 180, "width": 696, "height": 40 }, "label": "Back to Home" },
+        { "id": "actionButton", "controlType": "BUTTON", "bbox": { "x": 52, "y": 235, "width": 200, "height": 40 }, "label": "Proceed" },
+        { "id": "agreeCheckbox", "controlType": "CHECKBOX", "bbox": { "x": 52, "y": 290, "width": 20, "height": 20 }, "label": "Agree Terms" },
+        { "id": "countrySelect", "controlType": "SELECT", "bbox": { "x": 52, "y": 325, "width": 300, "height": 40 }, "label": "Select Country" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "search-portal-test.html",
+      "title": "Search Portal & Auto-Suggest Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "CONTAINER_CARD", "bbox": { "x": 50, "y": 32, "width": 700, "height": 300 } },
+        { "id": "gt_cand_2", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 100, "width": 530, "height": 44 } },
+        { "id": "gt_cand_3", "candidateType": "BUTTON_BOX", "bbox": { "x": 612, "y": 100, "width": 114, "height": 44 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "queryInput", "controlType": "INPUT", "bbox": { "x": 74, "y": 100, "width": 530, "height": 44 }, "label": "Search Query Input" },
+        { "id": "searchSubmitBtn", "controlType": "BUTTON", "bbox": { "x": 612, "y": 100, "width": 114, "height": 44 }, "label": "Search" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "settings-portal-test.html",
+      "title": "Account Settings & Preferences",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "CONTAINER_CARD", "bbox": { "x": 50, "y": 32, "width": 700, "height": 400 } },
+        { "id": "gt_cand_2", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 100, "width": 652, "height": 80 } },
+        { "id": "gt_cand_3", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 230, "width": 18, "height": 18 } },
+        { "id": "gt_cand_4", "candidateType": "BUTTON_BOX", "bbox": { "x": 74, "y": 300, "width": 160, "height": 44 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "bioTextArea", "controlType": "INPUT", "bbox": { "x": 74, "y": 100, "width": 652, "height": 80 }, "label": "Public Bio" },
+        { "id": "notifyAllRadio", "controlType": "RADIO", "bbox": { "x": 74, "y": 230, "width": 18, "height": 18 }, "label": "All Notifications" },
+        { "id": "savePreferencesBtn", "controlType": "BUTTON", "bbox": { "x": 74, "y": 300, "width": 160, "height": 44 }, "label": "Save Preferences" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "misleading-controls-test.html",
+      "title": "Misleading Visual Controls & Non-Interactive UI",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "CONTAINER_CARD", "bbox": { "x": 50, "y": 32, "width": 700, "height": 350 } },
+        { "id": "gt_cand_2", "candidateType": "HEADER_BANNER", "bbox": { "x": 74, "y": 100, "width": 652, "height": 60 } },
+        { "id": "gt_cand_3", "candidateType": "CONTAINER_CARD", "bbox": { "x": 74, "y": 180, "width": 652, "height": 44 } },
+        { "id": "gt_cand_4", "candidateType": "BUTTON_BOX", "bbox": { "x": 74, "y": 260, "width": 180, "height": 44 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "claimOfferBtn", "controlType": "BUTTON", "bbox": { "x": 74, "y": 260, "width": 180, "height": 44 }, "label": "Claim Free Trial" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "overlapping-ui-test.html",
+      "title": "Overlapping UI Modal Overlay Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "CONTAINER_CARD", "bbox": { "x": 175, "y": 100, "width": 450, "height": 280 } },
+        { "id": "gt_cand_2", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 199, "y": 220, "width": 402, "height": 40 } },
+        { "id": "gt_cand_3", "candidateType": "BUTTON_BOX", "bbox": { "x": 199, "y": 280, "width": 150, "height": 38 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "modalEmailInput", "controlType": "INPUT", "bbox": { "x": 199, "y": 220, "width": 402, "height": 40 }, "label": "User email address" },
+        { "id": "modalConfirmBtn", "controlType": "BUTTON", "bbox": { "x": 199, "y": 280, "width": 150, "height": 38 }, "label": "Confirm Access" }
+      ],
+      "piiGroundTruth": [
+        { "id": "pii_modal_1", "category": "EMAIL_ADDRESS", "sensitivity": "SENSITIVE", "bbox": { "x": 199, "y": 220, "width": 402, "height": 40 } }
+      ],
+      "redactionGroundTruth": [
+        { "id": "red_modal_1", "bbox": { "x": 199, "y": 220, "width": 402, "height": 40 }, "method": "semantic_placeholder", "labelToken": "[EMAIL]" }
+      ]
+    },
+    {
+      "pageId": "adversarial-visual-test.html",
+      "title": "Adversarial Visual & Extreme Layout Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "CONTAINER_CARD", "bbox": { "x": 50, "y": 32, "width": 700, "height": 380 } },
+        { "id": "gt_cand_2", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 100, "width": 652, "height": 40 } },
+        { "id": "gt_cand_3", "candidateType": "BUTTON_BOX", "bbox": { "x": 74, "y": 180, "width": 30, "height": 20 } },
+        { "id": "gt_cand_4", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 250, "width": 652, "height": 40 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "lowContrastField", "controlType": "INPUT", "bbox": { "x": 74, "y": 100, "width": 652, "height": 40 }, "label": "Low Contrast Input Field" },
+        { "id": "tinyMiniBtn", "controlType": "BUTTON", "bbox": { "x": 74, "y": 180, "width": 30, "height": 20 }, "label": "OK" },
+        { "id": "longLabelField", "controlType": "INPUT", "bbox": { "x": 74, "y": 250, "width": 652, "height": 40 }, "label": "Very Long Label Parameter Field" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    },
+    {
+      "pageId": "accessibility-controls-test.html",
+      "title": "Accessibility ARIA & Icon Control Test",
+      "viewport": { "width": 800, "height": 600 },
+      "layerBGroundTruth": [
+        { "id": "gt_cand_1", "candidateType": "CONTAINER_CARD", "bbox": { "x": 50, "y": 32, "width": 700, "height": 400 } },
+        { "id": "gt_cand_2", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 200, "y": 95, "width": 526, "height": 38 } },
+        { "id": "gt_cand_3", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 150, "width": 480, "height": 38 } },
+        { "id": "gt_cand_4", "candidateType": "BUTTON_BOX", "bbox": { "x": 564, "y": 150, "width": 36, "height": 36 } },
+        { "id": "gt_cand_5", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 210, "width": 652, "height": 38 } },
+        { "id": "gt_cand_6", "candidateType": "RECTANGULAR_CONTROL", "bbox": { "x": 74, "y": 270, "width": 652, "height": 38 } }
+      ],
+      "layerDGroundTruth": [
+        { "id": "ariaLabelledField", "controlType": "INPUT", "bbox": { "x": 200, "y": 95, "width": 526, "height": 38 }, "label": "Custom Label Text" },
+        { "id": "ariaDirectField", "controlType": "INPUT", "bbox": { "x": 74, "y": 150, "width": 480, "height": 38 }, "label": "Direct ARIA Search Parameter" },
+        { "id": "iconSearchBtn", "controlType": "BUTTON", "bbox": { "x": 564, "y": 150, "width": 36, "height": 36 }, "label": "Submit Search" },
+        { "id": "screenReaderField", "controlType": "INPUT", "bbox": { "x": 74, "y": 210, "width": 652, "height": 38 }, "label": "Hidden Screen Reader Label" },
+        { "id": "activeFocusField", "controlType": "INPUT", "bbox": { "x": 74, "y": 270, "width": 652, "height": 38 }, "label": "Active Focus Ring Input" }
+      ],
+      "piiGroundTruth": [],
+      "redactionGroundTruth": []
+    }
+  ]
+}

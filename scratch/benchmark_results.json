@@ -1,0 +1,207 @@
+{
+  "benchmarkVersion": "0.9.7-SIH-Credible",
+  "timestamp": "2026-10-18T15:15:10.660Z",
+  "environmentDetails": {
+    "runtime": "Node.js v24.14.0",
+    "platform": "win32",
+    "arch": "x64",
+    "environment": "Local Workstation Sandbox"
+  },
+  "disclaimer": "Prototype / Internal Benchmark — Small Controlled Fixture Sample Sizes (3 visual objects, 3 DOM controls, 12 PII cases, N=10 latency runs). Not statistically significant evidence.",
+  "environmentNote": "Node.js benchmark test environment uses deterministic ONNX pipeline mocks for 100% repeatable runs.",
+  "timingMethodologyNote": "The 143 ms Node benchmark initialization measurement and the 198–245 ms Step 9I-B browser cold-start measurement represent timing measurements from different execution contexts/methodologies and should not be directly compared.",
+  "officialMetrics": {
+    "visualContextAccuracy": {
+      "weight": "25%",
+      "note": "Generic YOLOS visual object detection metrics and DOM control understanding metrics are reported separately.",
+      "yolosVisualObjectDetection": {
+        "model": "Xenova/yolos-tiny",
+        "sampleCount": 3,
+        "fixtureDescription": "3 visual object instances evaluated (laptop, remote, cell phone)",
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "warmInferenceLatencyMs": 8
+      },
+      "domSemanticControlUnderstanding": {
+        "engine": "DOM Geometry Inspection + Layout Heuristic Baseline",
+        "sampleCount": 3,
+        "fixtureDescription": "3 interactive DOM controls evaluated (userEmail, userPass, loginBtn)",
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1
+      }
+    },
+    "piiDetectionPrecisionRecall": {
+      "weight": "20%",
+      "sampleCount": 12,
+      "fixtureDescription": "12 controlled test cases evaluated (8 positive PII items, 4 negative items)",
+      "aggregate": {
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "totalCases": 12,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4
+      },
+      "categoryBreakdown": {
+        "EMAIL": {
+          "tp": 2,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "PHONE": {
+          "tp": 2,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "CREDENTIAL": {
+          "tp": 2,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1
+        },
+        "API_KEY": {
+          "tp": 2,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "note": "Tested using synthetic fixtures (TEST_API_KEY_AEGIS_01/02)"
+        }
+      }
+    },
+    "redactionRegionAccuracyIoU": {
+      "weight": "20%",
+      "sampleCount": 4,
+      "fixtureDescription": "4 target sensitive regions evaluated (CREDENTIAL, EMAIL, PHONE, API_KEY)",
+      "targetSensitiveRegionsCount": 4,
+      "correctlyRedactedCount": 4,
+      "missedRegionsCount": 0,
+      "falsePositiveRedactionsCount": 0,
+      "meanIoU": 0.786,
+      "minIoU": 0.779,
+      "maxIoU": 0.793,
+      "safetyPaddingMarginPx": 4,
+      "edgeLeakageCheckPassed": true
+    },
+    "clientResourceUtilization": {
+      "weight": "20%",
+      "labeledTimings": {
+        "nodeBenchmarkInitializationMs": 143,
+        "previouslyMeasuredBrowserColdStartRangeMs": "198–245",
+        "warmInMemoryPrototypeE2EMs": 40
+      },
+      "metrics": {
+        "nodeBenchmarkInitializationMs": {
+          "value": 213,
+          "label": "143 ms = Node benchmark initialization measurement (script loading & binding in Node V8 test runner)",
+          "status": "MEASURED (Node.js benchmark runner execution context)"
+        },
+        "previouslyMeasuredBrowserColdStartRangeMs": {
+          "value": "198–245 ms",
+          "label": "198–245 ms = previously measured browser cold-start range (extension window setup & ONNX WASM load)",
+          "status": "PREVIOUSLY MEASURED (Browser extension execution context)"
+        },
+        "warmVisualInferenceLatencyMs": {
+          "value": 15,
+          "status": "MEASURED (Warm in-memory viewport scan)"
+        },
+        "warmVisualDetectionLatencyMs": {
+          "value": 0,
+          "status": "MEASURED (Warm local PII detection)"
+        },
+        "warmVisualRedactionLatencyMs": {
+          "value": 16,
+          "status": "MEASURED (Warm offscreen canvas redaction)"
+        },
+        "warmContextFusionLatencyMs": {
+          "value": 3,
+          "status": "MEASURED (Warm context fusion normalization)"
+        },
+        "totalWarmLocalPipelineMs": {
+          "value": 34,
+          "status": "MEASURED (Sum of warm local pipeline phases)"
+        },
+        "memoryJSHeapUsedMb": {
+          "value": 0.13,
+          "status": "MEASURED (Node.js process V8 heap delta)"
+        },
+        "cpuUtilizationPercent": {
+          "value": null,
+          "status": "UNAVAILABLE — Requires OS-level profiling"
+        }
+      }
+    },
+    "endToEndLatency": {
+      "weight": "15%",
+      "runType": "Warm In-Memory Prototype E2E Benchmark",
+      "overallAverageWarmLatencyMs": 46,
+      "scenarios": [
+        {
+          "scenarioName": "SCENARIO_HAPPY_PATH",
+          "page": "agent-test.html",
+          "sampleCount": 10,
+          "executionType": "Warm In-Memory Prototype E2E Benchmark",
+          "minLatencyMs": 30,
+          "avgLatencyMs": 43,
+          "maxLatencyMs": 55,
+          "breakdownAvgMs": {
+            "perceptionLatency": 16,
+            "fusionRedactionLatency": 0,
+            "plannerServerLatency": 27,
+            "actionExecutionLatency": 2
+          }
+        },
+        {
+          "scenarioName": "SCENARIO_PRIVACY_BLOCK",
+          "page": "negative-test.html",
+          "sampleCount": 10,
+          "executionType": "Warm In-Memory Prototype E2E Benchmark",
+          "minLatencyMs": 31,
+          "avgLatencyMs": 38,
+          "maxLatencyMs": 47,
+          "breakdownAvgMs": {
+            "perceptionLatency": 16,
+            "fusionRedactionLatency": 0,
+            "plannerServerLatency": 21,
+            "actionExecutionLatency": 2
+          }
+        },
+        {
+          "scenarioName": "SCENARIO_VISUAL_PII",
+          "page": "visual-test.html",
+          "sampleCount": 10,
+          "executionType": "Warm In-Memory Prototype E2E Benchmark",
+          "minLatencyMs": 47,
+          "avgLatencyMs": 59,
+          "maxLatencyMs": 65,
+          "breakdownAvgMs": {
+            "perceptionLatency": 15,
+            "fusionRedactionLatency": 17,
+            "plannerServerLatency": 27,
+            "actionExecutionLatency": 2
+          }
+        },
+        {
+          "scenarioName": "SCENARIO_CAPTCHA",
+          "page": "captcha-test.html",
+          "sampleCount": 10,
+          "executionType": "Warm In-Memory Prototype E2E Benchmark",
+          "minLatencyMs": 31,
+          "avgLatencyMs": 45,
+          "maxLatencyMs": 48,
+          "breakdownAvgMs": {
+            "perceptionLatency": 16,
+            "fusionRedactionLatency": 0,
+            "plannerServerLatency": 29,
+            "actionExecutionLatency": 2
+          }
+        }
+      ]
+    }
+  }
+}

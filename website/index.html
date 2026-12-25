@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisBot — AI Desktop & Browser Command Center (v0.11.0 Phoenix)</title>
+  <meta name="description"
+    content="AegisBot: On-device visual perception, deterministic privacy filtering, and genuine Windows computer-use automation." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="aegis-app-body">
+
+  <div class="aegis-app-root">
+    <!-- TOP HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-logo">
+          <span class="logo-glyph">A</span>open wiki.tinkerhub.org/campus-community/rewards
+          <div class="logo-text-col">
+            <span class="logo-title">AEGISBOT</span>
+            <span class="logo-edition">PHOENIX v0.11.0</span>
+          </div>
+        </div>
+
+        <div class="system-status-pills">
+          <div class="status-pill" id="pillCore" title="Loopback FastAPI Core Service">
+            <span class="dot green" id="coreDot"></span>
+            <span id="coreStatusText">Core: 127.0.0.1:8000</span>
+          </div>
+          <div class="status-pill" id="pillCompanion" title="Local Windows Automation Companion">
+            <span class="dot green" id="compDot"></span>
+            <span id="compStatusText">Companion: Active (Win32 + UIA)</span>
+          </div>
+          <div class="status-pill" id="pillActiveWin" title="Topmost Active Window Perception">
+            <span class="dot cyan" id="activeWinDot"></span>
+            <span id="activeWinText">Active: Detecting...</span>
+          </div>
+          <div class="status-pill" id="pillPrivacy" title="Deterministic Privacy Engine">
+            <span class="dot violet"></span>
+            <span>Privacy Gate: Enforced (0 PII Egress)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-badge" id="modeBadge">
+          <span class="pulse-icon">●</span>
+          <span id="modeBadgeText">Genuine Windows Agent</span>
+        </div>
+        <button class="btn-stop-header" id="btnHeaderStop" title="Immediate Emergency Stop">
+          🛑 STOP
+        </button>
+        <button class="btn-header-action" id="btnToggleInspectorHeader" title="Toggle Live Activity Inspector">
+          <span>📊</span>
+          <span>Activity</span>
+        </button>
+        <button class="btn-header-action" id="btnToggleSandboxMode"
+          title="Switch between Live Connected Mode and Public Sandbox Mode">
+          <span id="sandboxIcon">🎭</span>
+          <span id="sandboxLabel">Sandbox Mode</span>
+        </button>
+        <a href="showcase_landing.html" class="btn-header-action" target="_blank"
+          title="Product Showcase, Architecture & White Paper">
+          <span>📖</span>
+          <span>Documentation</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- MAIN APP BODY: 3-COLUMN LAYOUT -->
+    <div class="app-body">
+      <!-- 1. LEFT SIDEBAR NAVIGATION -->
+      <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-menu">
+          <button class="nav-item active" data-view="workspace" id="navWorkspace">
+            <span class="nav-icon">🖥️</span>
+            <span class="nav-label">Agent Workspace</span>
+          </button>
+          <button class="nav-item" data-view="tasks" id="navTasks">
+            <span class="nav-icon">⚡</span>
+            <span class="nav-label">Active Tasks</span>
+            <span class="nav-badge" id="badgeActiveTasks">0</span>
+          </button>
+          <button class="nav-item" data-view="history" id="navHistory">
+            <span class="nav-icon">📜</span>
+            <span class="nav-label">Task History</span>
+            <span class="nav-badge-dim" id="badgeHistoryCount">0</span>
+          </button>
+          <button class="nav-item" data-view="browser" id="navBrowser">
+            <span class="nav-icon">🌐</span>
+            <span class="nav-label">Browser Agent</span>
+          </button>
+          <button class="nav-item" data-view="desktop" id="navDesktop">
+            <span class="nav-icon">💻</span>
+            <span class="nav-label">Desktop Agent</span>
+          </button>
+          <button class="nav-item" data-view="workflows" id="navWorkflows">
+            <span class="nav-icon">🔄</span>
+            <span class="nav-label">Workflows</span>
+          </button>
+          <button class="nav-item" data-view="permissions" id="navPermissions">
+            <span class="nav-icon">🛡️</span>
+            <span class="nav-label">Permissions</span>
+          </button>
+          <button class="nav-item" data-view="security" id="navSecurity">
+            <span class="nav-icon">🔒</span>
+            <span class="nav-label">Security & Audit</span>
+          </button>
+          <button class="nav-item" data-view="connections" id="navConnections">
+            <span class="nav-icon">📡</span>
+            <span class="nav-label">Connections</span>
+          </button>
+          <button class="nav-item" data-view="settings" id="navSettings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Settings</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="btn-sidebar-collapse" id="btnToggleSidebar" title="Collapse / Expand Sidebar">
+            <span id="collapseIcon">◀</span>
+          </button>
+          <span class="build-info" id="sidebarBuildInfo">Windows 11 / x64</span>
+        </div>
+      </aside>
+
+      <!-- 2. CENTER WORKSPACE -->
+      <main class="app-center" id="appCenter">
+        <!-- VIEW: Agent Workspace -->
+        <div class="app-view active" id="viewWorkspace">
+          <!-- Conversation / Task Stream -->
+          <div class="task-stream" id="taskStream">
+            <!-- Initial Welcome & Capability Cards -->
+            <div class="welcome-card" id="welcomeCard">
+              <div class="welcome-badge">⚡ AEGISBOT PHOENIX COMMAND CENTER</div>
+              <h1 class="welcome-title">Your AI. Your Device. Your Privacy.</h1>
+              <p class="welcome-subtitle">
+                AegisBot is an on-device computer-use AI agent. Commands execute on your actual Windows computer with
+                strict deterministic privacy filters, permission gates, and tamper-evident audit receipts.
+              </p>
+
+              <!-- Real Computer Use Quick Presets -->
+              <div class="presets-section">
+                <div class="presets-header">
+                  <span>⚡ VERIFIED COMPUTER USE ACTIONS:</span>
+                  <small>Click to execute or customize</small>
+                </div>
+                <div class="quick-chips-grid">
+                  <button class="quick-chip" data-cmd="open chrome">
+                    <span class="chip-icon">🌐</span>
+                    <span class="chip-text">
+                      <strong>Open Chrome</strong>
+                      <small>Launch or activate Google Chrome</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip" data-cmd="open calculator">
+                    <span class="chip-icon">🧮</span>
+                    <span class="chip-text">
+                      <strong>Open Calculator</strong>
+                      <small>Desktop math tool</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip" data-cmd="open notepad">
+                    <span class="chip-icon">📝</span>
+                    <span class="chip-text">
+                      <strong>Open Notepad</strong>
+                      <small>Windows text editor</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip" data-cmd="open youtube">
+                    <span class="chip-icon">▶️</span>
+                    <span class="chip-text">
+                      <strong>Open YouTube</strong>
+                      <small>Direct browser navigation</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip" data-cmd="open chrome and search for python tutorials">
+                    <span class="chip-icon">🔍</span>
+                    <span class="chip-text">
+                      <strong>Search Python Tutorials</strong>
+                      <small>Chrome search workflow</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip" data-cmd="open file explorer">
+                    <span class="chip-icon">📁</span>
+                    <span class="chip-text">
+                      <strong>Open File Explorer</strong>
+                      <small>Open safe drafts directory</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip"
+                    data-cmd="search google for renewable energy, summarize the information, open notepad and save the summary">
+                    <span class="chip-icon">🤖</span>
+                    <span class="chip-text">
+                      <strong>Research & Save Summary</strong>
+                      <small>Multistep browser-to-notepad</small>
+                    </span>
+                  </button>
+                  <button class="quick-chip" data-cmd="calculate 256 * 16">
+                    <span class="chip-icon">⚡</span>
+                    <span class="chip-text">
+                      <strong>Calculate 256 * 16</strong>
+                      <small>Evaluate in Calculator</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Task Cards Container -->
+            <div class="task-cards-container" id="taskCardsContainer"></div>
+          </div>
+
+          <!-- Bottom Command Dock (Fixed at bottom) -->
+          <div class="command-dock">
+            <div class="dock-meta-bar">
+              <span class="dock-mode-tag" id="dockModeTag">● Connected Agent Mode (Windows Host)</span>
+              <span class="dock-voice-status" id="dockVoiceStatus" style="display: none;">
+                <span class="mic-wave">🎙️</span> Listening... Speak your natural command
+              </span>
+              <span class="dock-executing-status" id="dockExecutingStatus" style="display: none;">
+                <span class="spinner-sm"></span> Executing on Windows Computer...
+              </span>
+            </div>
+
+            <div class="dock-input-wrapper">
+              <textarea class="dock-input" id="cmdInput"
+                placeholder="Ask AegisBot to operate your Windows computer or browser... (e.g. 'open chrome', 'search Google for AI', 'open notepad and write a summary')"
+                rows="1"></textarea>
+
+              <div class="dock-actions">
+                <button class="btn-dock-icon" id="btnVoice" title="Push-to-Talk Voice Command (Web Speech API)">
+                  <span id="voiceIcon">🎙️</span>
+                </button>
+                <button class="btn-dock-icon btn-stop" id="btnDockStop" title="Emergency Stop active task">
+                  <span>🛑</span>
+                </button>
+                <button class="btn-dock-execute" id="btnExecute" title="Execute command (Enter)">
+                  <span>Execute</span>
+                  <span class="key-hint">↵</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Active Tasks -->
+        <div class="app-view" id="viewTasks">
+          <div class="view-header">
+            <h2>⚡ Active Execution Tasks</h2>
+            <p>Live status of running and pending multistep computer automation workflows.</p>
+          </div>
+          <div class="view-body" id="activeTasksBody">
+            <div class="empty-state">No tasks currently running. Submit a command from the Agent Workspace.</div>
+          </div>
+        </div>
+
+        <!-- VIEW: Task History -->
+        <div class="app-view" id="viewHistory">
+          <div class="view-header">
+            <div class="header-split">
+              <div>
+                <h2>📜 Persistent Task History</h2>
+                <p>Locally stored log of executed computer tasks, action steps, and Activity Receipts.</p>
+              </div>
+              <button class="btn-secondary" id="btnClearHistory">Clear History</button>
+            </div>
+          </div>
+          <div class="view-body" id="historyTasksBody"></div>
+        </div>
+
+        <!-- VIEW: Browser Agent -->
+        <div class="app-view" id="viewBrowser">
+          <div class="view-header">
+            <h2>🌐 Chromium Browser Agent (Manifest V3)</h2>
+            <p>On-device visual DOM perception, safe navigation, and verified webpage interactions.</p>
+          </div>
+          <div class="view-body">
+            <div class="info-grid">
+              <div class="glass-card">
+                <h3>Extension Pairing</h3>
+                <p>Status: <strong class="text-green" id="browserPairingStatus">Paired & Active</strong></p>
+                <p>Supported Browsers: Google Chrome, Brave Browser, Microsoft Edge</p>
+                <p>Origin: <code>chrome-extension://*</code></p>
+              </div>
+              <div class="glass-card">
+                <h3>Perception Capabilities</h3>
+                <ul class="clean-list">
+                  <li>✓ Semantic role extraction (Buttons, Links, Inputs)</li>
+                  <li>✓ Bounded bounding-box coordinate tracking</li>
+                  <li>✓ Untrusted page content prompt-injection shielding</li>
+                  <li>✓ Automatic credential & password field redaction</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Desktop Agent -->
+        <div class="app-view" id="viewDesktop">
+          <div class="view-header">
+            <h2>💻 Windows Desktop Automation Companion</h2>
+            <p>Direct low-level automation via Windows User32, Kernel32, UI Automation, and COM.</p>
+          </div>
+          <div class="view-body">
+            <div class="info-grid">
+              <div class="glass-card">
+                <h3>Approved Process Allowlist</h3>
+                <div class="tags-container">
+                  <span class="tag">chrome.exe</span>
+                  <span class="tag">brave.exe</span>
+                  <span class="tag">msedge.exe</span>
+                  <span class="tag">notepad.exe</span>
+                  <span class="tag">calc.exe</span>
+                  <span class="tag">explorer.exe</span>
+                  <span class="tag">winword.exe</span>
+                  <span class="tag">excel.exe</span>
+                  <span class="tag">powerpnt.exe</span>
+                </div>
+              </div>
+              <div class="glass-card">
+                <h3>Isolation & Security</h3>
+                <p>Shell Execution: <strong class="text-green">Zero Arbitrary Shell Injection</strong></p>
+                <p>Workspace: <code>safe_drafts/</code> (Strict path confinement)</p>
+                <p>Hardware Boundary: Hardware Emergency Stop Hotkey [F7]</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Saved Workflows -->
+        <div class="app-view" id="viewWorkflows">
+          <div class="view-header">
+            <div class="header-split">
+              <div>
+                <h2>🔄 Saved Automated Workflows</h2>
+                <p>Repeatable multi-step templates for daily research, data drafting, and calculation.</p>
+              </div>
+              <button class="btn-primary" id="btnNewWorkflow">+ Save Current Task</button>
+            </div>
+          </div>
+          <div class="view-body" id="workflowsBody">
+            <div class="workflows-grid">
+              <div class="workflow-card">
+                <div class="wf-top">
+                  <span class="wf-badge">RESEARCH</span>
+                  <button class="btn-run-wf"
+                    data-cmd="search google for renewable energy, summarize the information, open notepad and save the summary">Run
+                    ▶</button>
+                </div>
+                <h3>Daily Energy Research</h3>
+                <p>Queries Google for renewable energy breakthroughs, synthesizes a factual summary, and writes it into
+                  Notepad.</p>
+              </div>
+              <div class="workflow-card">
+                <div class="wf-top">
+                  <span class="wf-badge">BROWSER</span>
+                  <button class="btn-run-wf" data-cmd="open chrome and search for python tutorials">Run ▶</button>
+                </div>
+                <h3>Python Study Portal</h3>
+                <p>Opens Chrome and launches Google Search targeting latest Python tutorials.</p>
+              </div>
+              <div class="workflow-card">
+                <div class="wf-top">
+                  <span class="wf-badge">DESKTOP</span>
+                  <button class="btn-run-wf" data-cmd="open calculator">Run ▶</button>
+                </div>
+                <h3>Launch Calculator</h3>
+                <p>Starts Windows Calculator and brings it into focus.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Permissions & Approvals -->
+        <div class="app-view" id="viewPermissions">
+          <div class="view-header">
+            <h2>🛡️ Security Policy & Action Approvals</h2>
+            <p>Deterministic policy gating for consequential desktop operations.</p>
+          </div>
+          <div class="view-body">
+            <div class="permissions-table-wrap">
+              <table class="policy-table">
+                <thead>
+                  <tr>
+                    <th>Action Category</th>
+                    <th>Examples</th>
+                    <th>Risk Level</th>
+                    <th>Policy Requirement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Safe Navigation</td>
+                    <td>Open Chrome, YouTube, Google Search</td>
+                    <td><span class="badge-safe">Low</span></td>
+                    <td>Automatic Authorization</td>
+                  </tr>
+                  <tr>
+                    <td>Application Focus</td>
+                    <td>Launch Notepad, Calculator, Explorer</td>
+                    <td><span class="badge-safe">Low</span></td>
+                    <td>Allowlist Verification</td>
+                  </tr>
+                  <tr>
+                    <td>File Creation & Write</td>
+                    <td>Save note to safe_drafts/</td>
+                    <td><span class="badge-warn">Medium</span></td>
+                    <td>Human Verification Gate (Prompt)</td>
+                  </tr>
+                  <tr>
+                    <td>Arbitrary Shell / Deletion</td>
+                    <td>rm -rf, format c:, powershell commands</td>
+                    <td><span class="badge-danger">High / Blocked</span></td>
+                    <td>Strict Deterministic Block</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Security & Audit -->
+        <div class="app-view" id="viewSecurity">
+          <div class="view-header">
+            <h2>🔒 Cryptographic Activity Audit Ledger</h2>
+            <p>Immutable, SHA-256 signed receipts generated for every verified computer-use execution.</p>
+          </div>
+          <div class="view-body" id="auditLedgerBody">
+            <div class="empty-state">Execute a task to inspect genuine cryptographic Activity Receipts.</div>
+          </div>
+        </div>
+
+        <!-- VIEW: Connections & Diagnostics -->
+        <div class="app-view" id="viewConnections">
+          <div class="view-header">
+            <h2>📡 Local Infrastructure & Telemetry</h2>
+            <p>Live health diagnostics of authenticated loopback adapters.</p>
+          </div>
+          <div class="view-body">
+            <div class="diag-cards-grid">
+              <div class="glass-card">
+                <h3>FastAPI Loopback Core</h3>
+                <p>Endpoint: <code>http://127.0.0.1:8000</code></p>
+                <p>Status: <strong class="text-green" id="diagCoreStatus">Connected (HTTP 200)</strong></p>
+                <p>Authentication: Ephemeral Capability Token</p>
+              </div>
+              <div class="glass-card">
+                <h3>Windows Companion Hook</h3>
+                <p>Desktop Station: <code>WinSta0 / Default</code></p>
+                <p>Status: <strong class="text-green" id="diagCompStatus">Attached (Interactive)</strong></p>
+                <p>APIs: User32, Kernel32, UIAutomationCore, Oleacc</p>
+              </div>
+              <div class="glass-card">
+                <h3>AI Planner Runtime</h3>
+                <p>Active Engine: <strong class="text-cyan" id="diagPlannerStatus">Deterministic / Ollama Local</strong>
+                </p>
+                <p>Model: <code>llama3.2:latest / Task-Aware VLM</code></p>
+                <p>Fallback: Zero-dependency deterministic parser</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Settings -->
+        <div class="app-view" id="viewSettings">
+          <div class="view-header">
+            <h2>⚙️ Agent Preferences & Configuration</h2>
+            <p>Customize automation behaviors, voice input, and display preferences.</p>
+          </div>
+          <div class="view-body">
+            <div class="settings-form">
+              <div class="setting-item">
+                <label for="settingBrowser">Default Browser</label>
+                <select id="settingBrowser" class="setting-control">
+                  <option value="auto">Auto-detect Active Browser (Recommended)</option>
+                  <option value="chrome">Google Chrome</option>
+                  <option value="brave">Brave Browser</option>
+                  <option value="edge">Microsoft Edge</option>
+                </select>
+              </div>
+
+              <div class="setting-item">
+                <label for="settingToken">Server Session Token</label>
+                <input type="password" id="settingToken" class="setting-control" autocomplete="off" placeholder="Paste the token shown when the server starts" />
+              </div>
+
+              <div class="setting-item">
+                <label for="settingPlanner">AI Planner Provider</label>
+                <select id="settingPlanner" class="setting-control">
+                  <option value="deterministic">Deterministic Offline Planner (Fastest & Secure)</option>
+                  <option value="ollama">Ollama Local Inference (127.0.0.1:11434)</option>
+                </select>
+              </div>
+
+              <div class="setting-item">
+                <label for="settingVoiceFeedback">Voice Feedback (Speech Synthesis)</label>
+                <input type="checkbox" id="settingVoiceFeedback" class="toggle-checkbox" checked />
+              </div>
+
+              <div class="setting-item">
+                <label for="settingApprovalPrompt">Require Confirmation for File Writes</label>
+                <input type="checkbox" id="settingApprovalPrompt" class="toggle-checkbox" checked />
+              </div>
+
+              <div class="setting-item">
+                <button class="btn-primary" id="btnSaveSettings">Save Preferences</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 3. RIGHT ACTIVITY INSPECTOR PANEL -->
+      <aside class="app-inspector" id="appInspector">
+        <div class="inspector-header">
+          <div class="inspector-title">
+            <span class="live-pulse">●</span>
+            <span>LIVE AGENT ACTIVITY</span>
+          </div>
+          <div class="inspector-header-actions">
+            <button class="btn-icon-sm" id="btnRefreshPerception" title="Scan Active Window Controls">🔄</button>
+            <button class="btn-icon-sm" id="btnToggleInspector" title="Collapse / Expand Inspector">▶</button>
+          </div>
+        </div>
+
+        <div class="inspector-content">
+          <!-- Foreground Window Details -->
+          <div class="inspector-section">
+            <div class="section-title">ACTIVE DESKTOP PERCEPTION</div>
+            <div class="active-window-card" id="inspectorWindowCard">
+              <div class="win-title-row">
+                <strong id="inspWinTitle">Detecting Active Window...</strong>
+              </div>
+              <div class="win-meta-row">
+                <span id="inspWinProc">Process: None</span>
+                <span id="inspWinHwnd" class="badge-dim">HWND: 0</span>
+              </div>
+              <div class="win-rect-row" id="inspWinRect">Bounds: [0x0]</div>
+            </div>
+          </div>
+
+          <!-- Perceived UI Controls list -->
+          <div class="inspector-section">
+            <div class="section-title">
+              <span>ACCESSIBLE UI CONTROLS</span>
+              <span class="badge-cyan" id="inspControlCount">0 Controls</span>
+            </div>
+            <div class="controls-scroll-list" id="inspControlsList">
+              <div class="empty-state">Scanning active window accessibility tree...</div>
+            </div>
+          </div>
+
+          <!-- Policy & Security Status -->
+          <div class="inspector-section">
+            <div class="section-title">POLICY & SECURITY STATUS</div>
+            <div class="security-card">
+              <div class="sec-row">
+                <span>Privacy Gate:</span>
+                <strong class="text-green">ACTIVE (0 PII LEAKS)</strong>
+              </div>
+              <div class="sec-row">
+                <span>Boundary:</span>
+                <span>Deterministic Allowlist</span>
+              </div>
+              <div class="sec-row">
+                <span>Workspace:</span>
+                <span>safe_drafts/ (Isolated)</span>
+              </div>
+              <div class="sec-row">
+                <span>Emergency Stop:</span>
+                <span id="inspStopState" class="text-green">Disengaged</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Event Log -->
+          <div class="inspector-section">
+            <div class="section-title">SYSTEM EVENT LOG</div>
+            <div class="event-log-box" id="eventLogBox">
+              <div class="log-entry">
+                <span class="log-time">[Init]</span> AegisBot Phoenix Command Center ready.
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM STATUS BAR -->
+    <footer class="app-statusbar">
+      <div class="status-group">
+        <span class="status-indicator"><span class="dot green"></span> Core API: 127.0.0.1:8000</span>
+        <span class="status-divider">|</span>
+        <span class="status-indicator"><span class="dot green" id="sbCompanionDot"></span> Companion: Online</span>
+        <span class="status-divider">|</span>
+        <span class="status-indicator"><span class="dot green" id="sbBrowserDot"></span> Browser: Connected</span>
+        <span class="status-divider">|</span>
+        <span class="status-indicator"><span class="dot cyan"></span> Planner: Deterministic + Local</span>
+        <span class="status-divider">|</span>
+        <span class="status-indicator"><span class="dot violet"></span> Privacy Gate: Active</span>
+      </div>
+      <div class="status-group">
+        <span class="status-indicator" id="sbTaskState">Status: Idle</span>
+        <span class="status-divider">|</span>
+        <span class="status-indicator">AegisBot v0.11.0 Phoenix</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Audio element for subtle UI feedback -->
+  <audio id="audioExecute" preload="none"></audio>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

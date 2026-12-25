@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Misleading Visual Controls & Non-Interactive UI</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 32px; }
+    .card { max-width: 700px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; }
+    .fake-button { padding: 12px 24px; background: #64748b; color: #cbd5e1; border-radius: 8px; text-align: center; margin-bottom: 16px; user-select: none; }
+    .fake-banner { padding: 16px; background: #0f172a; border: 1px dashed #475569; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+    button { padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Promotional Offer Page</h2>
+    <div class="fake-banner" id="promoBanner">
+      Special Offer: Upgrade your storage plan today! (Non-interactive banner container)
+    </div>
+    <div class="fake-button" id="decorativeBox">
+      [Decorative Box — Non-Clickable Styled Container]
+    </div>
+    <div>
+      <button id="claimOfferBtn">Claim Free Trial</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Campus Kitchen | AegisBot demo</title>
+<style>
+  body { background: #f6f1e9; color: #26332b; font: 16px/1.5 system-ui, sans-serif; margin: 0; }
+  main { max-width: 960px; margin: auto; padding: 28px; }
+  header { border-bottom: 2px solid #dbd0bf; margin-bottom: 22px; }
+  h1 { font: bold 3rem Georgia, serif; margin: 0; }
+  h2, h3 { margin: 0 0 8px; }
+  .columns { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+  section, aside { background: #fffcf7; padding: 20px; border-radius: 12px; border: 1px solid #dbd0bf; }
+  article { padding: 10px 0; border-bottom: 1px solid #dbd0bf; display: flex; justify-content: space-between; gap: 12px; }
+  article p { margin: 0; }
+  button { font: inherit; background: #225638; color: white; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  #cart { padding-left: 20px; }
+  #receipt { margin-top: 16px; background: #dcebdd; }
+  button:focus { outline: 3px solid #d96b23; outline-offset: 4px; }
+  #input-trace { min-height: 1.6em; color: #174d32; font-weight: 700; }
+  #click-marker { position: fixed; z-index: 10; pointer-events: none; width: 26px; height: 26px; border: 3px solid #e26a28; border-radius: 50%; transform: translate(-50%, -50%); }
+  #click-marker.flash { animation: click-pulse .55s ease-out; }
+  @keyframes click-pulse { from { box-shadow: 0 0 0 3px #e26a28; } to { box-shadow: 0 0 0 14px transparent; } }
+  @media (max-width: 650px) { .columns { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <header><h1>Campus Kitchen</h1><p>Local ordering demo · fictional restaurant · no payment or delivery</p><p id="input-trace" role="status">Waiting for browser input</p></header>
+  <div class="columns">
+    <section aria-label="Menu">
+      <h2>Menu</h2>
+      <article data-price="179"><div><h3>Paneer Wrap</h3><p>Grilled paneer and mint chutney · ₹179</p></div><button>Add Paneer Wrap</button></article>
+      <article data-price="199"><div><h3>Chicken Rice Bowl</h3><p>Pepper chicken and herb rice · ₹199</p></div><button>Add Chicken Rice Bowl</button></article>
+      <article data-price="89"><div><h3>Masala Fries</h3><p>Crisp potato fries with house masala · ₹89</p></div><button>Add Masala Fries</button></article>
+      <article data-price="69"><div><h3>Lime Soda</h3><p>Fresh lime and soda · ₹69</p></div><button>Add Lime Soda</button></article>
+    </section>
+    <aside>
+      <h2>Your cart</h2>
+      <p id="order-status" role="status">Add items to review your order.</p>
+      <ul id="cart"></ul>
+      <p id="delivery" data-price="39">Delivery fee ₹39</p>
+      <p><strong>Total <output id="total" data-price="0">₹0</output></strong></p>
+      <button id="place-order" hidden>Place demo order</button>
+      <section id="receipt" hidden aria-live="polite"></section>
+    </aside>
+  </div>
+</main>
+<div id="click-marker" hidden aria-hidden="true"></div>
+<script>
+  const cart = new Map();
+  const list = document.getElementById('cart');
+  const total = document.getElementById('total');
+  const status = document.getElementById('order-status');
+  const placeOrder = document.getElementById('place-order');
+  const delivery = Number(document.getElementById('delivery').dataset.price);
+  const menuButtons = [...document.querySelectorAll('article button')];
+  const inputTrace = document.getElementById('input-trace');
+  const marker = document.getElementById('click-marker');
+  document.addEventListener('keydown', event => {
+    const index = menuButtons.indexOf(document.activeElement);
+    if (index < 0 || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    const button = menuButtons[next];
+    if (button && !button.disabled) {
+      button.focus();
+      inputTrace.textContent = `${event.key === 'ArrowDown' ? '↓' : '↑'} ${button.textContent}`;
+    }
+  });
+  document.addEventListener('pointermove', event => {
+    marker.style.left = `${event.clientX}px`;
+    marker.style.top = `${event.clientY}px`;
+    marker.hidden = false;
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    inputTrace.textContent = `${event.detail === 0 ? 'Keyboard activation' : 'Click'} · ${button.textContent}`;
+    marker.classList.remove('flash');
+    void marker.offsetWidth;
+    marker.classList.add('flash');
+  }, true);
+  for (const dish of document.querySelectorAll('article')) {
+    const title = dish.querySelector('h3').textContent;
+    const price = Number(dish.dataset.price);
+    dish.querySelector('button').addEventListener('click', () => {
+      const item = cart.get(title) ?? { quantity: 0, price };
+      item.quantity += 1;
+      cart.set(title, item);
+      list.replaceChildren();
+      let amount = delivery;
+      for (const [name, entry] of cart) {
+        const line = document.createElement('li');
+        line.textContent = `${entry.quantity} × ${name} · ₹${entry.quantity * entry.price}`;
+        list.append(line);
+        amount += entry.quantity * entry.price;
+      }
+      total.dataset.price = amount;
+      total.textContent = `₹${amount}`;
+      status.textContent = 'Ready for review';
+      placeOrder.hidden = false;
+    });
+  }
+  placeOrder.addEventListener('click', () => {
+    if (placeOrder.disabled || !cart.size) return;
+    const reference = crypto.randomUUID().slice(0, 8).toUpperCase();
+    const receipt = document.getElementById('receipt');
+    receipt.dataset.reference = reference;
+    receipt.textContent = `Demo order ${reference} confirmed · ${total.textContent}`;
+    receipt.hidden = false;
+    status.textContent = 'Demo order confirmed';
+    for (const button of document.querySelectorAll('button')) button.disabled = true;
+  });
+</script>
+</html>

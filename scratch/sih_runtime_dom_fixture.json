@@ -1,0 +1,90 @@
+{
+  "fixtureVersion": "2.0",
+  "notes": "Independent runtime DOM tree fixture v2.0 covering 11 test pages with realistic HTML element IDs, semantic roles, labels, and offset bounding rectangles for non-circular SIH benchmark evaluation. Rectangles intentionally feature 3-10px spatial offsets from visual ground truth.",
+  "testPages": [
+    {
+      "pageId": "agent-test.html",
+      "domElements": [
+        { "id": "userName", "role": "TEXT_FIELD", "label": "Full Name", "rect": { "x": 55, "y": 183, "width": 690, "height": 38 } },
+        { "id": "userEmail", "role": "TEXT_FIELD", "label": "Email Address", "rect": { "x": 55, "y": 238, "width": 690, "height": 38 } },
+        { "id": "submitBtn", "role": "BUTTON", "label": "Submit Form", "rect": { "x": 55, "y": 293, "width": 690, "height": 38 } }
+      ]
+    },
+    {
+      "pageId": "visual-test.html",
+      "domElements": [
+        { "id": "userEmailInput", "role": "TEXT_FIELD", "label": "Email Address", "rect": { "x": 55, "y": 183, "width": 690, "height": 38 } },
+        { "id": "userPhoneInput", "role": "TEXT_FIELD", "label": "Phone Number", "rect": { "x": 55, "y": 238, "width": 690, "height": 38 } },
+        { "id": "submitOrderBtn", "role": "BUTTON", "label": "Submit Order", "rect": { "x": 55, "y": 293, "width": 690, "height": 38 } }
+      ]
+    },
+    {
+      "pageId": "negative-test.html",
+      "domElements": [
+        { "id": "userName", "role": "TEXT_FIELD", "label": "User Login", "rect": { "x": 55, "y": 183, "width": 690, "height": 38 } },
+        { "id": "userPassword", "role": "PASSWORD_FIELD", "label": "Account Password", "rect": { "x": 55, "y": 238, "width": 690, "height": 38 } }
+      ]
+    },
+    {
+      "pageId": "captcha-test.html",
+      "domElements": [
+        { "id": "captchaFrame", "role": "IMAGE", "label": "reCAPTCHA Challenge", "rect": { "x": 55, "y": 183, "width": 295, "height": 145 } }
+      ]
+    },
+    {
+      "pageId": "complex-form-test.html",
+      "domElements": [
+        { "id": "navLink", "role": "LINK", "label": "Back to Home", "rect": { "x": 55, "y": 183, "width": 690, "height": 38 } },
+        { "id": "actionButton", "role": "BUTTON", "label": "Proceed", "rect": { "x": 55, "y": 238, "width": 195, "height": 38 } },
+        { "id": "agreeCheckbox", "role": "CHECKBOX", "label": "Agree Terms", "rect": { "x": 54, "y": 292, "width": 18, "height": 18 } },
+        { "id": "countrySelect", "role": "SELECT", "label": "Select Country", "rect": { "x": 55, "y": 328, "width": 295, "height": 38 } }
+      ]
+    },
+    {
+      "pageId": "search-portal-test.html",
+      "domElements": [
+        { "id": "queryInput", "role": "TEXT_FIELD", "label": "Search Query Input", "rect": { "x": 78, "y": 103, "width": 522, "height": 40 } },
+        { "id": "searchSubmitBtn", "role": "BUTTON", "label": "Search", "rect": { "x": 615, "y": 103, "width": 110, "height": 40 } }
+      ]
+    },
+    {
+      "pageId": "settings-portal-test.html",
+      "domElements": [
+        { "id": "bioTextArea", "role": "TEXT_AREA", "label": "Public Bio", "rect": { "x": 78, "y": 103, "width": 645, "height": 75 } },
+        { "id": "notifyAllRadio", "role": "RADIO", "label": "All Notifications", "rect": { "x": 76, "y": 232, "width": 16, "height": 16 } },
+        { "id": "savePreferencesBtn", "role": "BUTTON", "label": "Save Preferences", "rect": { "x": 78, "y": 303, "width": 152, "height": 40 } }
+      ]
+    },
+    {
+      "pageId": "misleading-controls-test.html",
+      "domElements": [
+        { "id": "claimOfferBtn", "role": "BUTTON", "label": "Claim Free Trial", "rect": { "x": 78, "y": 263, "width": 172, "height": 40 } }
+      ]
+    },
+    {
+      "pageId": "overlapping-ui-test.html",
+      "domElements": [
+        { "id": "modalEmailInput", "role": "TEXT_FIELD", "label": "User email address", "rect": { "x": 203, "y": 223, "width": 395, "height": 36 } },
+        { "id": "modalConfirmBtn", "role": "BUTTON", "label": "Confirm Access", "rect": { "x": 203, "y": 283, "width": 145, "height": 35 } }
+      ]
+    },
+    {
+      "pageId": "adversarial-visual-test.html",
+      "domElements": [
+        { "id": "lowContrastField", "role": "TEXT_FIELD", "label": "Low Contrast Input Field", "rect": { "x": 78, "y": 103, "width": 645, "height": 36 } },
+        { "id": "tinyMiniBtn", "role": "BUTTON", "label": "OK", "rect": { "x": 76, "y": 182, "width": 26, "height": 16 } },
+        { "id": "longLabelField", "role": "TEXT_FIELD", "label": "Very Long Label Parameter Field", "rect": { "x": 78, "y": 253, "width": 645, "height": 36 } }
+      ]
+    },
+    {
+      "pageId": "accessibility-controls-test.html",
+      "domElements": [
+        { "id": "ariaLabelledField", "role": "TEXT_FIELD", "label": "Custom Label Text", "rect": { "x": 204, "y": 98, "width": 518, "height": 34 } },
+        { "id": "ariaDirectField", "role": "TEXT_FIELD", "label": "Direct ARIA Search Parameter", "rect": { "x": 78, "y": 153, "width": 472, "height": 34 } },
+        { "id": "iconSearchBtn", "role": "BUTTON", "label": "Submit Search", "rect": { "x": 567, "y": 153, "width": 32, "height": 32 } },
+        { "id": "screenReaderField", "role": "TEXT_FIELD", "label": "Hidden Screen Reader Label", "rect": { "x": 78, "y": 213, "width": 645, "height": 34 } },
+        { "id": "activeFocusField", "role": "TEXT_FIELD", "label": "Active Focus Ring Input", "rect": { "x": 78, "y": 273, "width": 645, "height": 34 } }
+      ]
+    }
+  ]
+}

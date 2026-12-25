@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisBot</title>
+  <style>
+    :root {
+      --bg-color: #07080b;
+      --card-bg: #0f121d;
+      --card-surface: #141826;
+      --text-main: #f1f5f9;
+      --text-sub: #8492a6;
+      --accent-color: #00f2fe;
+      --accent-hover: #38bdf8;
+      --accent-violet: #a855f7;
+      --border-color: #1e2538;
+      --badge-bg: rgba(0, 242, 254, 0.1);
+      --badge-color: #00f2fe;
+      --error-color: #f87171;
+      --role-color: #7dd3fc;
+      
+      --allow-bg: rgba(16, 185, 129, 0.15);
+      --allow-color: #10b981;
+      --sanitize-bg: rgba(251, 146, 60, 0.15);
+      --sanitize-color: #fb923c;
+      --block-bg: rgba(248, 113, 113, 0.15);
+      --block-color: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 100%;
+      max-width: 640px;
+      margin-inline: auto;
+      padding: 16px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .header {
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .privacy-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--badge-color);
+      background: var(--badge-bg);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 9px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .privacy-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--badge-color);
+      flex-shrink: 0;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 6px;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background-color: var(--accent-color); color: #0f172a; }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+
+    .btn-success { background-color: #10b981; color: #0f172a; }
+    .btn-success:hover { background-color: #059669; }
+
+    .btn-purple { background-color: #a855f7; color: #ffffff; }
+    .btn-purple:hover { background-color: #9333ea; }
+
+    .btn-amber { background-color: #f59e0b; color: #0f172a; }
+    .btn-amber:hover { background-color: #d97706; }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .results-card {
+      margin-top: 14px;
+      display: none;
+    }
+
+    .results-card.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Overall Status Banner */
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-align: center;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.ready { background: var(--allow-bg); color: var(--allow-color); border-color: rgba(52, 211, 153, 0.4); }
+    .status-banner.blocked { background: var(--block-bg); color: var(--block-color); border-color: rgba(248, 113, 113, 0.4); }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .sum-card {
+      padding: 6px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .sum-card.allow { background: var(--allow-bg); color: var(--allow-color); border-color: rgba(52, 211, 153, 0.25); }
+    .sum-card.sanitize { background: var(--sanitize-bg); color: var(--sanitize-color); border-color: rgba(251, 146, 60, 0.25); }
+    .sum-card.block { background: var(--block-bg); color: var(--block-color); border-color: rgba(248, 113, 113, 0.25); }
+
+    /* Section Cards */
+    .card-block {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .section-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .decision-list, .preview-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .decision-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .role-title { font-weight: 700; color: var(--role-color); font-size: 11px; }
+
+    .decision-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .decision-pill.ALLOW { background: var(--allow-bg); color: var(--allow-color); }
+    .decision-pill.SANITIZE { background: var(--sanitize-bg); color: var(--sanitize-color); }
+    .decision-pill.BLOCK { background: var(--block-bg); color: var(--block-color); }
+
+    .reason-text { font-size: 11px; color: var(--text-sub); }
+
+    .preview-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .safe-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-color);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    /* Agent Controls Block */
+    .agent-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px;
+      margin-top: 6px;
+    }
+
+    .action-display {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a855f7;
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      word-break: break-all;
+    }
+
+    .status-tracker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .track-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .track-badge.active {
+      background: rgba(52, 211, 153, 0.2);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .track-badge.rejected {
+      background: rgba(248, 113, 113, 0.2);
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .evidence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .evidence-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--border-color);
+      padding: 3px 0;
+    }
+
+    .evidence-row:last-child { border-bottom: none; }
+
+    .error-msg {
+      color: var(--error-color);
+      font-size: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .error-msg.active { display: block; }
+
+    .composer label { display: block; font-weight: 700; margin-bottom: 6px; }
+    .composer textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      padding: 10px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font: inherit;
+    }
+    .composer :focus-visible, #approvalBox :focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+    #taskStatus { margin-top: 8px; color: var(--text-sub); }
+    #approvalBox { border-color: var(--sanitize-color); margin-bottom: 12px; }
+    #approvalBox[hidden] { display: none; }
+    .task-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .task-buttons .btn { flex: 1; }
+    summary { cursor: pointer; font-weight: 700; }
+    details[open] > summary { margin-bottom: 10px; }
+    .step-status { flex: 0 1 auto; text-align: right; margin-left: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title-row">
+      <h1 class="title">AegisBot</h1>
+      <span class="subtitle" style="font-weight: 700; color: #a855f7;">v0.11.0 — Maker Edition</span>
+    </div>
+    <p class="subtitle">Privacy-first intelligent browser agent</p>
+    
+    <div class="privacy-badge" style="background: rgba(0, 242, 254, 0.08); border-color: rgba(0, 242, 254, 0.3);">
+      <span class="privacy-dot" style="background: #10b981;"></span>
+      <span>🛡️ Deterministic Privacy Shield: <strong>ACTIVE</strong> (Local perception & zero raw data leak)</span>
+    </div>
+  </div>
+
+  <section class="card-block composer" aria-label="Task">
+    <label for="taskInput">What should AegisBot do?</label>
+    <textarea id="taskInput" maxlength="500" placeholder="Search this site for train schedules"></textarea>
+    <button id="runTaskBtn" class="btn btn-primary">Send task</button>
+    <p id="taskStatus" role="status">Ready for a task on this tab.</p>
+    <div id="errorMsg" class="error-msg" role="alert"></div>
+  </section>
+
+  <section id="approvalBox" class="card-block" aria-labelledby="approvalTitle" hidden>
+    <h2 id="approvalTitle" class="section-header">Approval needed</h2>
+    <p id="approvalPrompt"></p>
+    <div class="task-buttons">
+      <button id="approveBtn" class="btn btn-amber">Approve this step</button>
+      <button id="cancelBtn" class="btn btn-primary">Cancel task</button>
+    </div>
+  </section>
+
+  <details class="card-block">
+    <summary>Desktop bridge</summary>
+    <button id="desktopBridgeBtn" class="btn btn-primary">Accept one desktop search</button>
+    <p id="desktopBridgeStatus" role="status">Available on the local search demo.</p>
+  </details>
+
+  <button id="inspectBtn" class="btn btn-primary" style="display:none;">1. Inspect & Local Privacy Check</button>
+
+  <div id="resultsCard" class="results-card">
+    
+    <!-- Status Banner -->
+    <div id="statusBanner" class="status-banner ready">
+      READY FOR SAFE TRANSMISSION
+    </div>
+
+    <!-- Summary Counters Grid -->
+    <div class="summary-grid">
+      <div id="sumAllow" class="sum-card allow">Allowed: 0</div>
+      <div id="sumSanitize" class="sum-card sanitize">Sanitized: 0</div>
+      <div id="sumBlock" class="sum-card block">Blocked: 0</div>
+    </div>
+
+    <!-- Task Plan Block (Step 8B) -->
+    <div class="card-block">
+      <div class="section-header">
+        <span>Activity & Execution Timeline</span>
+        <span id="agentActivePill" class="track-badge active" style="font-size: 10px;">READY</span>
+      </div>
+      <div style="font-size: 11px; color: var(--text-sub); margin-bottom: 6px;">
+        User Task: <span id="planTaskDisplay" style="font-weight: 700; color: var(--text-main);"></span>
+      </div>
+
+      <!-- Understood Intent & Permissions Display -->
+      <div id="intentDisplayBox" style="display:none; background: rgba(0, 242, 254, 0.05); border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 6px; padding: 8px; margin-bottom: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+          <span style="font-weight: 700; color: var(--accent-color); font-size: 10px; text-transform: uppercase;">Understood Intent</span>
+          <span id="intentTypeBadge" class="decision-pill" style="background: rgba(0, 242, 254, 0.2); color: #00f2fe; font-size: 9px; font-weight: 700;">SEARCH</span>
+        </div>
+        <p id="intentDesc" style="font-size: 11px; color: var(--text-main); margin-bottom: 4px;"></p>
+        <div style="font-size: 10px; color: var(--text-sub);">
+          <span>Required Permissions:</span> <span id="requiredPermsList" style="color: #a855f7; font-weight: 700;">activeTab:interact</span>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+        <button id="planBtn" class="btn btn-purple" style="margin-top: 0;">Request Task Plan</button>
+        <button id="execBtn" class="btn btn-amber" style="margin-top: 0;" disabled>Execute Task Plan</button>
+      </div>
+
+      <div id="planContainer" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px;">Task steps</div>
+        <ul id="planStepsList" style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-family: monospace;">
+          <li style="color: var(--text-sub);">No plan requested yet.</li>
+        </ul>
+      </div>
+
+      <div id="actionDisplay" class="action-display" style="display: none;">Server Action: None</div>
+    </div>
+
+    <!-- Agent Action Controls & Tracker -->
+    <div class="card-block" style="display: none;">
+      <div class="section-header">LLM Action Tracker</div>
+      <button id="sendBtn" class="btn btn-success">Inspect & Send Safe Context</button>
+      <div class="status-tracker">
+        <span id="statusSafeSent" class="track-badge">SAFE CONTEXT SENT</span>
+        <span id="statusActRecv" class="track-badge">PLAN RECEIVED</span>
+        <span id="statusActVal" class="track-badge">PLAN VALIDATED</span>
+        <span id="statusActExec" class="track-badge">PLAN EXECUTED</span>
+        <span id="statusActRej" class="track-badge">PLAN REJECTED</span>
+      </div>
+    </div>
+
+    <!-- Section 1: Privacy Gate Decision -->
+    <div class="card-block">
+      <div class="section-header">Privacy Gate Decision</div>
+      <ul id="decisionList" class="decision-list">
+        <!-- Dynamically populated -->
+      </ul>
+    </div>
+
+    <!-- Section 2: Transmission Preview -->
+    <div class="card-block">
+      <div class="section-header">Transmission Preview</div>
+      <ul id="previewList" class="preview-list">
+        <!-- Dynamically populated -->
+      </ul>
+    </div>
+
+    <!-- Section 3: Transmission Evidence -->
+    <div class="card-block">
+      <div class="section-header">Transmission Evidence</div>
+      <div class="evidence-list">
+        <div class="evidence-row">
+          <span>Planner request attempted:</span>
+          <span id="evNetMade" style="font-weight: 700; color: var(--text-main);">NO</span>
+        </div>
+        <div class="evidence-row">
+          <span>Raw field values transmitted:</span>
+          <span id="evRawValues" style="font-weight: 700; color: #34d399;">0</span>
+        </div>
+        <div class="evidence-row">
+          <span>Sanitized elements transmitted:</span>
+          <span id="evSanitizedCount" style="font-weight: 700; color: var(--text-main);">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Privacy Receipt (Step 9H) -->
+    <div id="privacyReceiptCard" class="card-block" style="display: none; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(30, 41, 59, 0.85);">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <span>🛡️ Privacy Receipt</span>
+        <span id="receiptStatusBadge" class="decision-pill ALLOW" style="font-size: 10px;">COMPLETED</span>
+      </div>
+
+      <!-- Safe Task & Page Metadata -->
+      <div style="background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 11px;">
+        <div style="margin-bottom: 3px;"><strong>Task:</strong> <span id="receiptTaskDisplay" style="color: var(--accent-color);">-</span></div>
+        <div style="margin-bottom: 3px;"><strong>Page:</strong> <span id="receiptPageTitleDisplay" style="color: var(--text-main);">-</span></div>
+        <div style="color: var(--text-sub); font-size: 10px;"><strong>Session:</strong> <span id="receiptSessionDisplay">-</span></div>
+      </div>
+
+      <!-- Verified Privacy Checklist -->
+      <div style="font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px;">Task privacy details</div>
+      <div id="receiptChecklist" style="display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; font-size: 11px;">
+        <div id="receiptSanitizedImgRow" style="color: #38bdf8;">✓ Sanitized Visual: TRANSMITTED</div>
+        <div id="receiptGateRow" style="color: #34d399;">✓ Privacy Gate: ALLOW</div>
+        <div id="receiptExecRow" style="color: #34d399;">✓ Plan Validated & Executed</div>
+      </div>
+
+      <!-- Performance Telemetry -->
+      <div style="font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px;">PERFORMANCE TELEMETRY:</div>
+      <div class="evidence-list" style="margin-bottom: 10px;">
+        <div class="evidence-row">
+          <span>Visual Processing:</span>
+          <span id="receiptPerfVisual" style="font-weight: 700; color: var(--text-main);">-</span>
+        </div>
+        <div class="evidence-row">
+          <span>Context Fusion:</span>
+          <span id="receiptPerfFusion" style="font-weight: 700; color: var(--text-main);">-</span>
+        </div>
+        <div class="evidence-row">
+          <span>VLM Planner:</span>
+          <span id="receiptPerfVlm" style="font-weight: 700; color: var(--text-main);">-</span>
+        </div>
+        <div class="evidence-row">
+          <span>End-to-End Latency:</span>
+          <span id="receiptPerfTotal" style="font-weight: 700; color: #34d399;">-</span>
+        </div>
+      </div>
+
+      <!-- Export Actions -->
+      <div style="display: flex; gap: 6px;">
+        <button id="downloadReceiptBtn" class="btn btn-primary" style="margin-top: 0; font-size: 11px;">📥 Download Safe JSON</button>
+        <button id="copyReceiptBtn" class="btn" style="margin-top: 0; font-size: 11px; background: rgba(255, 255, 255, 0.1); color: var(--text-main);">📋 Copy Summary</button>
+      </div>
+      <div id="receiptExportFeedback" style="font-size: 10px; color: #34d399; margin-top: 4px; text-align: center; display: none;"></div>
+    </div>
+
+  </div>
+
+  <details class="card-block">
+    <summary>Planner settings</summary>
+    <label for="sessionTokenInput">Local server token</label>
+    <div class="task-buttons">
+      <input type="password" id="sessionTokenInput" autocomplete="off" spellcheck="false" />
+      <button id="saveTokenBtn" class="btn btn-primary">Save</button>
+    </div>
+    <p id="tokenStatusMsg" role="status" style="display: none;"></p>
+    <p id="modelDisplay"></p>
+    <p id="plannerDisplay"></p>
+    <p id="actionPlanDisplay" hidden></p>
+  </details>
+
+  <!-- Local Visual Context Section (Step 9B) -->
+  <details class="card-block" style="margin-bottom: 12px;">
+    <summary>Local screen preview</summary>
+    <button id="captureBtn" class="btn btn-primary" style="margin-bottom: 8px;">Capture Screen Locally</button>
+
+    <div id="visionStatusContainer" style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="font-size: 11px; font-weight: 700; color: var(--text-sub);">
+        Status: <span id="visionStatusText" style="color: #38bdf8;">NO SCREEN CAPTURED</span>
+      </div>
+
+      <!-- Preview Image & Canvas Overlay Container -->
+      <div id="visionPreviewBox" style="display: none; position: relative; border: 1px solid var(--border-color); border-radius: 6px; padding: 4px; background: rgba(15, 23, 42, 0.9); margin-top: 4px;">
+        <div style="position: relative; width: 100%;">
+          <img id="visionPreview" alt="Local Screen Capture" style="width: 100%; border-radius: 4px; display: block; max-height: 180px; object-fit: contain; background: #000;" />
+          <canvas id="visionOverlayCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 4px;"></canvas>
+        </div>
+      </div>
+
+      <!-- Perception Telemetry & Observations Box -->
+      <div id="visionTelemetryBox" style="display: none; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 4px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--accent-color); margin-bottom: 4px;">Visual Perception Telemetry</div>
+        <div class="evidence-list" style="font-size: 10px;">
+          <div class="evidence-row">
+            <span>Engine:</span>
+            <span id="telemetryEngine" style="font-weight: 700; color: #c084fc;">None</span>
+          </div>
+          <div class="evidence-row">
+            <span>Inference Latency:</span>
+            <span id="telemetryLatency" style="font-weight: 700; color: #38bdf8;">0 ms</span>
+          </div>
+          <div class="evidence-row">
+            <span>Heap Memory Allocated:</span>
+            <span id="telemetryMemory" style="font-weight: 700; color: var(--text-main);">0 MB</span>
+          </div>
+          <div class="evidence-row">
+            <span>Observations Count:</span>
+            <span id="telemetryCount" style="font-weight: 700; color: #34d399;">0</span>
+          </div>
+        </div>
+
+        <div style="font-size: 11px; font-weight: 700; color: var(--accent-color); margin-top: 8px; margin-bottom: 4px;">Visual Observations</div>
+        <ul id="visualObservationsList" style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px; font-family: monospace; max-height: 110px; overflow-y: auto;">
+          <li style="color: var(--text-sub);">No observations yet.</li>
+        </ul>
+      </div>
+
+      <!-- Visual Sensitive-Data Detection Findings (Step 9C) -->
+      <div id="visualFindingsBox" style="display: none; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 4px;">
+        <div style="font-size: 11px; font-weight: 700; color: #f87171; margin-bottom: 4px;">Visual Privacy Findings (Local Only)</div>
+        <ul id="visualFindingsList" style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px; max-height: 110px; overflow-y: auto;">
+          <li style="color: var(--text-sub);">No visual PII detected.</li>
+        </ul>
+      </div>
+
+      <!-- Sanitized Screenshot Visual Redaction Box (Step 9D) -->
+      <div id="sanitizedPreviewBox" style="display: none; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px; background: rgba(15, 23, 42, 0.9); margin-top: 4px;">
+        <div style="font-size: 11px; font-weight: 700; color: #34d399; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+          <span>Sanitized Screenshot (Local Only)</span>
+          <span style="font-size: 9px; font-weight: 700; color: #34d399; background: rgba(52, 211, 153, 0.15); padding: 1px 5px; border-radius: 3px;">REDACTED</span>
+        </div>
+        <img id="sanitizedPreview" alt="Sanitized Local Screen Capture" style="width: 100%; border-radius: 4px; display: block; max-height: 180px; object-fit: contain; background: #000; border: 1px solid rgba(52, 211, 153, 0.3);" />
+        <div class="evidence-list" style="font-size: 10px; margin-top: 6px;">
+          <div class="evidence-row">
+            <span>Redactions Applied:</span>
+            <span id="redactionCount" style="font-weight: 700; color: #34d399;">0</span>
+          </div>
+          <div class="evidence-row">
+            <span>Redaction Latency:</span>
+            <span id="redactionLatency" style="font-weight: 700; color: #38bdf8;">0 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy-Safe Context Fusion Panel (Step 9E) -->
+      <div id="unifiedContextBox" style="display: none; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 4px;">
+        <div style="font-size: 11px; font-weight: 700; color: #c084fc; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
+          <span>Unified Privacy-Safe Context</span>
+          <span id="fusionStatusBadge" style="font-size: 9px; font-weight: 700; color: #c084fc; background: rgba(192, 132, 252, 0.15); padding: 1px 5px; border-radius: 3px;">FUSED</span>
+        </div>
+
+        <div class="evidence-list" style="font-size: 10px; margin-bottom: 6px;">
+          <div class="evidence-row">
+            <span>Sanitized URL:</span>
+            <span id="fusionSanitizedUrl" style="font-weight: 700; color: var(--accent-color); font-family: monospace;">-</span>
+          </div>
+          <div class="evidence-row">
+            <span>DOM Elements:</span>
+            <span id="fusionDomCount" style="font-weight: 700; color: #38bdf8;">0</span>
+          </div>
+          <div class="evidence-row">
+            <span>Visual Regions:</span>
+            <span id="fusionVisCount" style="font-weight: 700; color: #f59e0b;">0</span>
+          </div>
+          <div class="evidence-row">
+            <span>Cross-Modal Links:</span>
+            <span id="fusionMatchCount" style="font-weight: 700; color: #34d399;">0</span>
+          </div>
+        </div>
+
+        <div style="font-size: 11px; font-weight: 700; color: #c084fc; margin-top: 6px; margin-bottom: 4px;">Cross-Modal Relationship Links</div>
+        <ul id="fusionRelationsList" style="list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10px; font-family: monospace; max-height: 110px; overflow-y: auto;">
+          <li style="color: var(--text-sub);">No cross-modal links generated.</li>
+        </ul>
+      </div>
+
+      <!-- Privacy Guarantee Panel -->
+      <div class="evidence-list" style="margin-top: 6px; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
+        <div style="font-size: 10px; font-weight: 700; color: #34d399; margin-bottom: 4px;">🔒 Privacy Guarantee</div>
+        <div class="evidence-row">
+          <span>Image processed locally:</span>
+          <span style="font-weight: 700; color: #34d399;">YES</span>
+        </div>
+        <div class="evidence-row">
+          <span>Network transmission:</span>
+          <span style="font-weight: 700; color: #34d399;">NO</span>
+        </div>
+        <div class="evidence-row">
+          <span>Image sent to server:</span>
+          <span style="font-weight: 700; color: #34d399;">NO</span>
+        </div>
+        <div class="evidence-row">
+          <span>Image sent to AI:</span>
+          <span style="font-weight: 700; color: #34d399;">NO</span>
+        </div>
+        <div class="evidence-row">
+          <span>Stored on device only:</span>
+          <span style="font-weight: 700; color: #34d399;">YES</span>
+        </div>
+      </div>
+    </div>
+  </details>
+
+
+
+  <script type="module" src="transformers-loader.js"></script>
+  <script src="visual-perception.js"></script>
+  <script src="visual-browser-control-detector.js"></script>
+  <script src="visual-privacy-detector.js"></script>
+  <script src="visual-redactor.js"></script>
+  <script src="context-fusion.js"></script>
+  <script src="privacy-receipt.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

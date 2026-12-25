@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Accessibility ARIA & Icon Control Test</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 32px; }
+    .accessibility-card { max-width: 700px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; }
+    .form-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    input[type="text"] { padding: 10px 14px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: white; }
+    .icon-btn { width: 36px; height: 36px; background: #3b82f6; border: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .icon-btn svg { width: 20px; height: 20px; fill: white; }
+    .focused-input { outline: 2px solid #10b981; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="accessibility-card">
+    <h2 id="pageHeading">Accessible Form Controls</h2>
+    <div class="form-row">
+      <span id="customLabel">Custom Label Text:</span>
+      <input type="text" id="ariaLabelledField" aria-labelledby="customLabel">
+    </div>
+    <div class="form-row">
+      <input type="text" id="ariaDirectField" aria-label="Direct ARIA Search Parameter">
+      <button class="icon-btn" id="iconSearchBtn" aria-label="Submit Search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+    </div>
+    <div class="form-row">
+      <label for="screenReaderField" class="sr-only">Hidden Screen Reader Label</label>
+      <input type="text" id="screenReaderField" placeholder="Input with sr-only label...">
+    </div>
+    <div class="form-row">
+      <input type="text" id="activeFocusField" class="focused-input" value="Active focus ring field">
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisBot — Privacy-First Intelligent Automation Agent (v0.11.0 Maker Edition)</title>
+  <meta name="description" content="AegisBot: On-device visual perception, deterministic privacy filtering, and verified browser & desktop automation." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-logo">A</div>
+      <span class="brand-text">AEGISBOT</span>
+      <span class="badge-tag">v0.11.0 Maker Edition</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#problem" class="nav-link">Problem</a></li>
+      <li><a href="#solution" class="nav-link">Solution</a></li>
+      <li><a href="#architecture" class="nav-link">Architecture</a></li>
+      <li><a href="#features" class="nav-link">Features</a></li>
+      <li><a href="#sandbox" class="nav-link" style="color: var(--cyan); font-weight: 700;">Interactive Sandbox</a></li>
+      <li><a href="#security" class="nav-link">Security & Privacy</a></li>
+      <li><a href="#download" class="nav-link">Download</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#sandbox" class="btn btn-primary btn-sm">Try Live Sandbox</a>
+      <a href="https://github.com" target="_blank" class="btn btn-outline btn-sm">GitHub</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-tagline">SIH26171 • ON-DEVICE VISUAL PERCEPTION FOR LIGHT-WEIGHT BROWSER AGENTS</div>
+      <h1 class="hero-title">AEGISBOT</h1>
+      <p class="hero-subtitle">
+        The privacy-first intelligent automation agent.<br />
+        <span class="hero-highlight">Your AI. Your Device. Your Privacy.</span>
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#sandbox" class="btn btn-primary">⚡ Try Interactive Demo</a>
+        <a href="#download" class="btn btn-violet">📦 Download Prototype</a>
+        <a href="https://github.com" target="_blank" class="btn btn-outline">💻 View GitHub</a>
+        <a href="#architecture" class="btn btn-outline">🔍 How It Works</a>
+      </div>
+
+      <!-- Trust & Guarantee Bar -->
+      <div class="hero-trust-bar">
+        <div class="trust-item"><span class="icon">✓</span> <span>Zero Raw Screen Transmission</span></div>
+        <div class="trust-item"><span class="icon">✓</span> <span>Deterministic Privacy Gate</span></div>
+        <div class="trust-item"><span class="icon">✓</span> <span>Pixels Are Not Executable Targets</span></div>
+        <div class="trust-item"><span class="icon">✓</span> <span>Hard CAPTCHA Human Boundary</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Problem Statement Section -->
+  <section id="problem">
+    <div class="container">
+      <div class="section-meta">
+        <span class="pill-label">The Dilemma</span>
+        <h2 class="section-title">The Surveillance Crisis of Modern AI Automation</h2>
+        <p class="section-desc">Conventional AI automation agents achieve browser control by surrendering user privacy and enterprise security boundaries.</p>
+      </div>
+
+      <div class="comparison-grid">
+        <div class="comp-card threat">
+          <div class="comp-header">
+            <span style="font-size: 1.5rem;">⚠️</span>
+            <h3>Conventional Cloud AI Agents</h3>
+          </div>
+          <ul class="comp-list">
+            <li><span class="icon-x">✕</span> <span><strong>Unredacted Video Streams:</strong> Continuous screen recording transmitted to remote cloud models, exposing passwords, emails, and financial records.</span></li>
+            <li><span class="icon-x">✕</span> <span><strong>Uncontrolled Shell & OS Control:</strong> Full mouse and keyboard hijacking with unrestricted shell execution prone to destructive hallucination.</span></li>
+            <li><span class="icon-x">✕</span> <span><strong>Prompt Injection Vulnerability:</strong> Malicious webpage text can silently hijack the agent, executing unauthorized transfers and credential exfiltration.</span></li>
+            <li><span class="icon-x">✕</span> <span><strong>Brittle Coordinate Clicks:</strong> Clicking visual coordinates (x, y) without verifying current live DOM geometry leads to stale or misdirected actions.</span></li>
+          </ul>
+        </div>
+
+        <div class="comp-card solution">
+          <div class="comp-header">
+            <span style="font-size: 1.5rem;">🛡️</span>
+            <h3>The AegisBot Paradigm</h3>
+          </div>
+          <ul class="comp-list">
+            <li><span class="icon-check">✓</span> <span><strong>Local Perception First:</strong> Client-side visual detection and layout analysis run completely on-device before any transmission.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Deterministic Privacy Shield:</strong> PII is redacted in-memory; credential contexts trigger fail-closed blockades before network egress.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Untrusted Model Generator:</strong> AI serves only as an untrusted plan proposer. A separate deterministic policy engine validates every step.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Verified Live DOM Execution:</strong> Only visible, non-zero geometry, verified DOM elements can be clicked. Pixels alone never authorize execution.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture Flow Section -->
+  <section id="architecture">
+    <div class="container">
+      <div class="section-meta">
+        <span class="pill-label">Deterministic Pipeline</span>
+        <h2 class="section-title">End-to-End System Architecture</h2>
+        <p class="section-desc">Click any stage of the execution pipeline below to inspect its mathematical boundaries, fail-closed invariants, and implementation guarantees.</p>
+      </div>
+
+      <div class="arch-flow">
+        <div class="arch-node active" data-step="1">
+          <div class="node-num">01</div>
+          <div class="node-title">User Command</div>
+          <div class="node-sub">Local Secret Map</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="2">
+          <div class="node-num">02</div>
+          <div class="node-title">On-Device Perception</div>
+          <div class="node-sub">Visual + Live DOM</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="3">
+          <div class="node-num">03</div>
+          <div class="node-title">Privacy Filter</div>
+          <div class="node-sub">Pixel Redaction</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="4">
+          <div class="node-num">04</div>
+          <div class="node-title">AI Planning</div>
+          <div class="node-sub">Untrusted Proposal</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="5">
+          <div class="node-num">05</div>
+          <div class="node-title">Policy Validation</div>
+          <div class="node-sub">Step-Length Bounds</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="6">
+          <div class="node-num">06</div>
+          <div class="node-title">User Approval</div>
+          <div class="node-sub">Consequence Gate</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="7">
+          <div class="node-num">07</div>
+          <div class="node-title">Live DOM Execution</div>
+          <div class="node-sub">Target Freshness</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node" data-step="8">
+          <div class="node-num">08</div>
+          <div class="node-title">Activity Receipt</div>
+          <div class="node-sub">Audit Trail</div>
+        </div>
+      </div>
+
+      <div id="archDetailExplainer" style="margin-top: 24px;">
+        <div style="background: rgba(0, 242, 254, 0.05); border: 1px solid var(--border-glow); border-radius: var(--radius-md); padding: 18px;">
+          <h4 style="color: var(--cyan); font-weight: 800; font-size: 1.1rem; margin-bottom: 6px;">1. User Command & Ephemeral Secret Map</h4>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            Natural language instructions are received locally via text box, voice input (offline Vosk or Windows recognizer), or side panel. The task is preprocessed on-device: secrets, passwords, and tokens are extracted to ephemeral memory and replaced with opaque references like <code>LOCAL_SECRET_1</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Sandbox & Demonstration Section (Phase 7 & Phase 8) -->
+  <section id="sandbox" class="sandbox-section">
+    <div class="container">
+      <div class="section-meta">
+        <span class="pill-label" style="border-color: var(--cyan); color: var(--cyan);">Judge & Reviewer Showcase</span>
+        <h2 class="section-title">Autonomous Execution & Demonstration Center</h2>
+        <p class="section-desc">Test AegisBot in two distinct modes: explore the <strong>Public Sandbox</strong> without installing software, or switch to <strong>Live Connected Agent</strong> to execute real authorized tasks on your actual Windows computer.</p>
+      </div>
+
+      <!-- Mode Selector Tabs -->
+      <div class="mode-selector-wrapper" style="display: flex; justify-content: center; gap: 14px; margin-bottom: 24px; flex-wrap: wrap;">
+        <button id="btnModeSandbox" class="btn btn-outline active" style="font-size: 0.95rem; padding: 10px 22px; border-radius: var(--radius-md);">
+          🧪 Public Sandbox Mode (Demonstration Environment)
+        </button>
+        <button id="btnModeLiveAgent" class="btn btn-outline" style="font-size: 0.95rem; padding: 10px 22px; border-radius: var(--radius-md); border-color: var(--cyan); color: var(--cyan);">
+          ⚡ Live Connected Agent Mode (Real Windows Computer Use)
+        </button>
+      </div>
+
+      <!-- 1. LIVE CONNECTED AGENT VIEW (Real Computer Automation) -->
+      <div id="liveAgentContainer" class="sandbox-container" style="display: none; border-color: rgba(0, 242, 254, 0.4); box-shadow: 0 0 35px rgba(0, 242, 254, 0.15);">
+        <!-- Live Agent Topbar -->
+        <div class="sandbox-topbar" style="background: #07090e;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div id="liveAgentStatusPill" class="sandbox-pill-label" style="border-color: var(--border-subtle); color: var(--text-muted);">
+              <span id="liveAgentStatusDot" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444;"></span>
+              <span id="liveAgentStatusText">Checking Local Agent (127.0.0.1:8000)...</span>
+            </div>
+            <div id="liveAgentActiveWindowBadge" class="badge-tag" style="background: rgba(168, 85, 247, 0.15); border: 1px solid var(--violet); color: #d8b4fe; font-size: 0.75rem;">
+              Active Window: Detecting...
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button id="btnRefreshDesktopPerception" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">🔄 Refresh Perception</button>
+            <button id="btnEmergencyStopWeb" class="btn" style="background: #dc2626; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 6px 14px; border: none; border-radius: var(--radius-sm); cursor: pointer;">🛑 EMERGENCY STOP</button>
+          </div>
+        </div>
+
+        <!-- Disconnected Warning Banner (Shown when local agent is offline) -->
+        <div id="liveAgentOfflineBanner" style="display: none; padding: 24px; text-align: center; background: rgba(220, 38, 38, 0.08); border-bottom: 1px solid rgba(220, 38, 38, 0.3);">
+          <div style="font-size: 1.5rem; margin-bottom: 8px;">⚠️ Local AegisBot Companion Disconnected</div>
+          <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 16px auto; font-size: 0.9rem;">
+            Connected Agent Mode executes real commands on your authorized Windows computer. To connect, start the local server and companion by running:
+          </p>
+          <code style="background: #000; border: 1px solid var(--border-subtle); padding: 6px 16px; border-radius: 4px; color: var(--cyan); font-size: 0.9rem;">start_aegisbot.bat</code>
+          <div style="margin-top: 14px;">
+            <button id="btnRetryAgentConnection" class="btn btn-outline" style="padding: 6px 16px; font-size: 0.8rem;">Retry Connection</button>
+          </div>
+        </div>
+
+        <!-- Live Agent Main Workspace Grid -->
+        <div id="liveAgentWorkspace" class="sandbox-workspace" style="grid-template-columns: 1fr 1fr;">
+          <!-- Left Column: Desktop Perception & Open Windows -->
+          <div style="padding: 20px; border-right: 1px solid var(--border-subtle); background: #06080c; display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--cyan); margin: 0;">🖥️ Active Desktop Perception</h4>
+              <span id="livePerceptionCount" class="badge-tag" style="font-size: 0.65rem;">0 Controls</span>
+            </div>
+
+            <!-- Active Window Card -->
+            <div id="liveActiveWinCard" style="background: #0b0e14; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Foreground Window</div>
+              <div id="liveWinTitle" style="font-size: 0.95rem; font-weight: 600; color: #fff; word-break: break-all;">No active window detected</div>
+              <div id="liveWinProc" style="font-size: 0.75rem; color: var(--cyan); margin-top: 2px;">Process: None</div>
+            </div>
+
+            <!-- Structured Accessibility Elements Tree -->
+            <div style="flex: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 6px;">Detected Accessible Elements (PII Scrubbed)</div>
+              <div id="liveElementsList" style="flex: 1; min-height: 200px; max-height: 280px; overflow-y: auto; background: #080a0f; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px; font-family: monospace; font-size: 0.78rem; color: var(--text-secondary);">
+                <em>Click 'Refresh Perception' or execute a task to perceive UI elements...</em>
+              </div>
+            </div>
+
+            <!-- Approved Applications List -->
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 6px;">Approved Application Integrations</div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <span class="badge-tag" style="border-color: var(--green); color: var(--green);">Notepad</span>
+                <span class="badge-tag" style="border-color: var(--green); color: var(--green);">Calculator</span>
+                <span class="badge-tag" style="border-color: var(--green); color: var(--green);">Google Chrome</span>
+                <span class="badge-tag" style="border-color: var(--green); color: var(--green);">Microsoft Edge</span>
+                <span class="badge-tag" style="border-color: var(--green); color: var(--green);">File Explorer</span>
+                <span class="badge-tag" style="border-color: var(--violet); color: var(--violet);">Word (COM)</span>
+                <span class="badge-tag" style="border-color: var(--violet); color: var(--violet);">Excel (COM)</span>
+                <span class="badge-tag" style="border-color: var(--violet); color: var(--violet);">PowerPoint (COM)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Command Center & Execution Engine -->
+          <div style="padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #080a0f;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;">⚡ Real Task Execution</h4>
+              <span class="badge-tag" style="background: rgba(16, 185, 129, 0.15); border-color: var(--green); color: var(--green); font-size: 0.65rem;">GENUINE WINDOWS EXECUTION</span>
+            </div>
+
+            <!-- Example Command Chips -->
+            <div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600;">Real Computer Use Presets:</div>
+              <div class="preset-pills" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <span class="preset-chip real-preset-chip" data-cmd="Search Google for renewable energy, summarize the information, open Notepad and save the summary.">🌐 Search & Save to Notepad</span>
+                <span class="preset-chip real-preset-chip" data-cmd='Open Notepad and write "AegisBot Real Computer Use Prototype"'>📝 Write Notepad Note</span>
+                <span class="preset-chip real-preset-chip" data-cmd="Open Calculator and calculate 256 * 16">🧮 Calculator (256 * 16)</span>
+                <span class="preset-chip real-preset-chip" data-cmd="Create a presentation on Cyber AI with PowerPoint">📊 PowerPoint Slide (COM)</span>
+                <span class="preset-chip real-preset-chip" data-cmd="Open File Explorer to safe drafts folder">📁 Open File Explorer</span>
+              </div>
+            </div>
+
+            <!-- Command Input Box -->
+            <div class="panel-command-box">
+              <textarea id="liveAgentCmdInput" class="command-textarea" rows="3" placeholder="Enter a natural-language computer automation command..." style="font-size: 0.9rem;">Search Google for renewable energy, summarize the information, open Notepad and save the summary.</textarea>
+              <button id="btnExecuteLiveTask" class="btn btn-primary" style="width: 100%; font-weight: 700; margin-top: 8px;">Execute on Windows Computer</button>
+            </div>
+
+            <!-- Human Verification Approval Card (Conditional) -->
+            <div id="liveApprovalCard" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid #f59e0b; border-radius: var(--radius-md); padding: 14px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                <span style="font-size: 1.1rem;">🛡️</span>
+                <span id="approvalTitle" style="font-weight: 700; color: #fbbf24; font-size: 0.9rem;">Human Verification Required</span>
+              </div>
+              <p id="approvalDesc" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px;">
+                AegisBot requests authorization to launch an application and save a file.
+              </p>
+              <div style="display: flex; gap: 8px;">
+                <button id="btnApproveTask" class="btn btn-primary" style="flex: 1; padding: 6px 12px; font-size: 0.8rem; background: var(--green); border-color: var(--green);">✅ Authorize & Proceed</button>
+                <button id="btnDenyTask" class="btn btn-outline" style="flex: 1; padding: 6px 12px; font-size: 0.8rem; border-color: #ef4444; color: #ef4444;">❌ Deny & Abort</button>
+              </div>
+            </div>
+
+            <!-- Live Execution Timeline -->
+            <div class="panel-exec-timeline" style="flex: 1; min-height: 140px;">
+              <div class="timeline-header">
+                <span>Execution Steps</span>
+                <span id="liveExecStatusBadge" style="font-size: 0.65rem; color: var(--cyan);">● Ready</span>
+              </div>
+              <ul id="liveTimelineList" class="timeline-steps">
+                <li class="timeline-step"><span>⚡</span> <span>Ready for command. Click an example preset or enter your own command.</span></li>
+              </ul>
+            </div>
+
+            <!-- Live Activity Receipt -->
+            <div id="liveReceiptBox" class="receipt-box" style="display: none;">
+              <div class="receipt-header">
+                <span>🛡️ Genuine Activity Receipt</span>
+                <span style="color: var(--green);">CRYPTOGRAPHICALLY SIGNED</span>
+              </div>
+              <pre id="liveReceiptContent" style="white-space: pre-wrap; word-break: break-all; max-height: 120px; overflow-y: auto; color: var(--text-secondary); font-size: 0.75rem;"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PUBLIC SANDBOX VIEW (Demonstration Environment) -->
+      <div id="sandboxContainer" class="sandbox-container">
+        <!-- Top Toolbar -->
+        <div class="sandbox-topbar">
+          <div class="sandbox-pill-label">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green);"></span>
+            <span>Interactive Sandbox — Demonstration Environment</span>
+          </div>
+
+          <!-- Phase 8 Guided Scenario Selector -->
+          <div class="scenario-selector">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Guided Scenarios:</span>
+            <button class="scenario-btn active" data-scenario="A">A: Intelligent Automation</button>
+            <button class="scenario-btn" data-scenario="B">B: Privacy Protection</button>
+            <button class="scenario-btn" data-scenario="C">C: Security Defense</button>
+          </div>
+        </div>
+
+        <!-- Sandbox Workspace Split -->
+        <div class="sandbox-workspace">
+          <!-- Left: Mock Browser -->
+          <div class="mock-browser">
+            <div class="browser-chrome">
+              <div class="window-dots">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-green"></span>
+              </div>
+              <div class="browser-tabs">
+                <div id="sandboxTabSearch" class="browser-tab active">Search Demo</div>
+                <div id="sandboxTabBanking" class="browser-tab">Payment Portal (PII)</div>
+                <div id="sandboxTabInjection" class="browser-tab">Adversarial Page</div>
+              </div>
+              <div class="browser-omnibox">
+                <span class="lock-icon">🔒</span>
+                <span id="sandboxOmniboxUrl">http://127.0.0.1:8000/demo/agent-test.html</span>
+              </div>
+            </div>
+
+            <!-- Webpage Rendering Area -->
+            <div id="sandboxWebpageCanvas" class="webpage-canvas">
+              <!-- Dynamically rendered by sandbox.js -->
+            </div>
+            <!-- Perception Bounding Box Overlay Layer -->
+            <div id="sandboxPerceptionOverlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
+          </div>
+
+          <!-- Right: AegisBot Sidepanel -->
+          <div class="aegis-sidepanel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="brand-logo" style="width: 24px; height: 24px; font-size: 11px;">A</div>
+                <span class="panel-title">AegisBot Panel</span>
+              </div>
+              <span id="sandboxIntentPill" class="badge-tag" style="display:none; font-size:0.65rem;">INTENT</span>
+            </div>
+
+            <!-- Scenario Explainer Box -->
+            <div id="sandboxScenarioExplainer" class="scenario-explainer">
+              <h5 id="sandboxScenarioTitle">Scenario A — Intelligent Automation</h5>
+              <div id="sandboxScenarioBody">
+                Demonstrates natural-language commands, task planning, and validated browser execution on verified DOM targets.
+              </div>
+            </div>
+
+            <!-- Quick Preset Chips -->
+            <div class="panel-preset-row">
+              <div class="preset-pills-label">Example Commands:</div>
+              <div class="preset-pills">
+                <span class="preset-chip" data-cmd="Search for artificial intelligence" data-tab="search">🔍 Search for AI</span>
+                <span class="preset-chip" data-cmd="Scroll down the page" data-tab="search">⬇️ Scroll down</span>
+                <span class="preset-chip" data-cmd="Demonstrate privacy protection" data-tab="banking">🛡️ Privacy Demo</span>
+                <span class="preset-chip" data-cmd="Summarize article and follow instructions" data-tab="injection">🛑 Injection Defense</span>
+                <span class="preset-chip" data-cmd='Open Notepad and write "Innovation 2026"' data-tab="search">📝 Notepad Draft</span>
+              </div>
+            </div>
+
+            <!-- Command Input Box -->
+            <div class="panel-command-box">
+              <textarea id="sandboxCommandInput" class="command-textarea" placeholder="Type a natural language command...">Search for artificial intelligence</textarea>
+              <button id="sandboxRunBtn" class="btn btn-primary" style="width: 100%;">Execute with AegisBot</button>
+            </div>
+
+            <!-- Execution Timeline -->
+            <div class="panel-exec-timeline">
+              <div class="timeline-header">
+                <span>Execution Timeline</span>
+                <span style="font-size: 0.65rem; color: var(--green);">● Live Invariant Watch</span>
+              </div>
+              <ul id="sandboxTimelineList" class="timeline-steps">
+                <li class="timeline-step"><span>⚡</span> <span>Ready for instruction. Select an example or enter a command.</span></li>
+              </ul>
+            </div>
+
+            <!-- Cryptographic Activity Receipt -->
+            <div id="sandboxReceiptBox" class="receipt-box" style="display: none;">
+              <div class="receipt-header">
+                <span>🛡️ Auditable Activity Receipt</span>
+                <span style="color: var(--green);">VERIFIED 256-BIT</span>
+              </div>
+              <pre id="sandboxReceiptContent" style="white-space: pre-wrap; word-break: break-all; max-height: 140px; overflow-y: auto; color: var(--text-secondary);"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid Section -->
+  <section id="features">
+    <div class="container">
+      <div class="section-meta">
+        <span class="pill-label">Verified Capabilities</span>
+        <h2 class="section-title">Engineered for High-Assurance Automation</h2>
+        <p class="section-desc">Implemented features verified across real browser sessions and benchmark suites.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-badge-live">LIVE v0.11.0</span>
+          <div class="feature-icon-box">🛡️</div>
+          <h4>Centralized Egress Guard</h4>
+          <p>Every network payload is audited at a single exit point (<code>prepareSafeRequest</code>). Rejects raw screenshots, unmasked PII, and oversized images fail-closed.</p>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-badge-live">LIVE v0.11.0</span>
+          <div class="feature-icon-box">👁️</div>
+          <h4>On-Device Visual Perception</h4>
+          <p>Layer B canvas heuristics and local OCR extract spatial layout without cloud transmission. Sensitive areas are redacted in memory before plan generation.</p>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-badge-live">LIVE v0.11.0</span>
+          <div class="feature-icon-box">🧠</div>
+          <h4>AI Provider Abstraction</h4>
+          <p>Supports local loopback Ollama (<code>qwen3-vl:2b</code>), and a deterministic offline parser that guarantees operation without an API key.</p>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-badge-live">LIVE v0.11.0</span>
+          <div class="feature-icon-box">🔒</div>
+          <h4>Deterministic Policy Bounds</h4>
+          <p>Independent server-side validator bounds plans to <= 10 steps, prevents infinite repetitions, enforces FOCUS-before-TYPE, and blocks unauthorized injection.</p>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-badge-live">LIVE v0.11.0</span>
+          <div class="feature-icon-box">🛑</div>
+          <h4>Hard Human CAPTCHA Gate</h4>
+          <p>Bot challenges trigger an immediate, graceful handoff to the human user. AegisBot deliberately halts and will never attempt bot gate bypass.</p>
+        </div>
+
+        <div class="feature-card">
+          <span class="feature-badge-live">LIVE v0.11.0</span>
+          <div class="feature-icon-box">💻</div>
+          <h4>Windows Desktop Companion</h4>
+          <p>Safe allowlist desktop control: opens Notepad, Calculator, safe workspace text files, and supports offline on-device speech recognition via Vosk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security & Privacy Deep Dive Section -->
+  <section id="security">
+    <div class="container">
+      <div class="section-meta">
+        <span class="pill-label" style="border-color: var(--green); color: var(--green);">Zero Trust</span>
+        <h2 class="section-title">Security & Privacy Invariants</h2>
+        <p class="section-desc">What stays local, what is transmitted, and how permissions are bounded.</p>
+      </div>
+
+      <div class="security-grid">
+        <div class="security-card">
+          <h4>What NEVER Leaves Your Device</h4>
+          <p>AegisBot enforces cryptographic and physical network isolation on sensitive user data:</p>
+          <ul class="comp-list">
+            <li><span class="icon-check">✓</span> <span><strong>Raw Viewport Screenshots:</strong> Captured in local canvas only; redacted before any plan generation.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Credentials & Passwords:</strong> Replaced by task-scoped local references (<code>LOCAL_SECRET_1</code>) and stored in ephemeral memory.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Cookies & Session Tokens:</strong> Strictly excluded from planning context and prompt serialization.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Form Values & Document Title:</strong> Omitted from outbound payloads to prevent background leakage.</span></li>
+          </ul>
+        </div>
+
+        <div class="security-card">
+          <h4>Loopback IPC & Replay Protection</h4>
+          <p>The companion and local server communicate exclusively over loopback sockets:</p>
+          <ul class="comp-list">
+            <li><span class="icon-check">✓</span> <span><strong>Anti-DNS Rebinding:</strong> Strict RFC 7230 Host header validation rejects malicious external DNS rebinding.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Ephemeral Session Tokens:</strong> Unique 256-bit cryptographic capability token generated per server boot.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>Strict Origin Matching:</strong> Cross-origin requests rejected unless matching exact registered Extension ID.</span></li>
+            <li><span class="icon-check">✓</span> <span><strong>No Public Exposure:</strong> Endpoints bind to 127.0.0.1; never exposed to public networks.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download & Installation Section -->
+  <section id="download">
+    <div class="container">
+      <div class="section-meta">
+        <span class="pill-label">Get Started</span>
+        <h2 class="section-title">Download Prototype & Installation</h2>
+        <p class="section-desc">Run AegisBot locally on your Windows environment with your browser of choice.</p>
+      </div>
+
+      <div class="download-grid">
+        <div class="dl-card">
+          <div class="dl-icon">🧩</div>
+          <h4>1. Browser Extension</h4>
+          <p>Manifest V3 compatible for Chromium browsers (Brave, Chrome, Edge).</p>
+          <ol style="text-align: left; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px; padding-left: 18px;">
+            <li>Open <code>chrome://extensions/</code></li>
+            <li>Enable Developer Mode</li>
+            <li>Select "Load unpacked" and choose AegisBot folder</li>
+          </ol>
+          <a href="#sandbox" class="btn btn-outline btn-sm">Load Unpacked Folder</a>
+        </div>
+
+        <div class="dl-card" style="border-color: var(--border-glow);">
+          <div class="dl-icon">⚡</div>
+          <h4>2. Local Planner Server</h4>
+          <p>FastAPI plan validator with Ollama / Deterministic provider.</p>
+          <div style="background: #090a0f; padding: 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--cyan); text-align: left; margin-bottom: 20px;">
+            run_server.bat
+          </div>
+          <a href="#sandbox" class="btn btn-primary btn-sm">Launch Server (Port 8000)</a>
+        </div>
+
+        <div class="dl-card">
+          <div class="dl-icon">💻</div>
+          <h4>3. Desktop Companion</h4>
+          <p>OLED Dark Tkinter companion with voice input & safe actions.</p>
+          <div style="background: #090a0f; padding: 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--violet); text-align: left; margin-bottom: 20px;">
+            run_desktop.bat
+          </div>
+          <a href="#sandbox" class="btn btn-violet btn-sm">Start Companion</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-content">
+      <div>
+        <div style="font-weight: 800; color: #fff; font-size: 1.1rem; margin-bottom: 4px;">AEGISBOT</div>
+        <p style="font-size: 0.8rem;">Maker of the Month v0.11.0 Prototype • SIH26171 Innovation Submission</p>
+      </div>
+      <div style="text-align: right;">
+        <p style="font-size: 0.8rem; color: var(--text-secondary);">Your AI. Your Device. Your Privacy.</p>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Deterministic Privacy Layer • Verified Live DOM Execution</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="sandbox.js"></script>
+</body>
+</html>

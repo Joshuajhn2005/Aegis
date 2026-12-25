@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AegisBot v0.9.11 — Extension Performance Benchmark</title>
+  <style>
+    body { font-family: system-ui, -apple-system, monospace; background: #0f172a; color: #f8fafc; padding: 24px; line-height: 1.5; }
+    h1 { color: #38bdf8; font-size: 20px; margin-bottom: 8px; }
+    .subtitle { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+    .card { background: #1e293b; padding: 16px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 16px; }
+    .btn { background: #3b82f6; color: white; padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .btn:hover { background: #2563eb; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    pre { background: #020617; padding: 14px; border-radius: 6px; overflow-x: auto; color: #34d399; font-size: 12px; font-family: monospace; max-height: 500px; }
+  </style>
+</head>
+<body>
+  <h1>AegisBot v0.9.11 — Extension Empirical Benchmark Suite</h1>
+  <div class="subtitle">Real Browser Execution Harness for SIH Evaluation Dimensions</div>
+
+  <div class="card">
+    <button id="startBenchmarkBtn" class="btn">Run Extension Empirical Benchmark (N=50)</button>
+    <div id="benchmarkStatus" style="margin-top: 10px; color: #fbbf24;">Ready to execute in genuine extension context...</div>
+  </div>
+
+  <div class="card">
+    <h3>Benchmark Telemetry Report</h3>
+    <pre id="benchmarkConsole">Click 'Run Extension Empirical Benchmark' to start execution.</pre>
+  </div>
+
+  <script src="transformers-loader.js" type="module"></script>
+  <script src="visual-browser-control-detector.js"></script>
+  <script src="visual-perception.js"></script>
+  <script src="visual-privacy-detector.js"></script>
+  <script src="visual-redactor.js"></script>
+  <script src="context-fusion.js"></script>
+  <script src="privacy-receipt.js"></script>
+  <script src="benchmark.js"></script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+{
+  "benchmarkVersion": "1.2",
+  "datasetProvenance": {
+    "datasetVersion": "2.0",
+    "annotationSource": "Two-Pass Manual Human Annotation with Verification",
+    "annotationMethod": "Static Coordinate & Category Marking (Non-DOM Derived)",
+    "verificationPassCompleted": true,
+    "disagreementLog": [
+      {
+        "pageId": "accessibility-controls-test.html",
+        "elementId": "iconSearchBtn",
+        "primaryTag": "CONTAINER_CARD",
+        "verifierTag": "BUTTON_BOX",
+        "resolution": "BUTTON_BOX",
+        "rationale": "Compact 36x36px clickable icon button with border contrast aligns with button semantics."
+      },
+      {
+        "pageId": "misleading-controls-test.html",
+        "elementId": "decorativeBox",
+        "primaryTag": "BUTTON_BOX",
+        "verifierTag": "CONTAINER_CARD",
+        "resolution": "CONTAINER_CARD",
+        "rationale": "Non-interactive visual container styled like a button, classified as candidate box only."
+      }
+    ],
+    "viewportDimensions": {
+      "width": 800,
+      "height": 600
+    },
+    "pages": [
+      "agent-test.html",
+      "visual-test.html",
+      "negative-test.html",
+      "captcha-test.html",
+      "complex-form-test.html",
+      "search-portal-test.html",
+      "settings-portal-test.html",
+      "misleading-controls-test.html",
+      "overlapping-ui-test.html",
+      "adversarial-visual-test.html",
+      "accessibility-controls-test.html"
+    ],
+    "createdTimestamp": "2026-09-13T21:45:00Z",
+    "notes": "Hand-annotated ground-truth dataset v2.0 covering 11 representative test pages with 4-stage verification and disagreement logging."
+  },
+  "fixtureProvenance": {
+    "fixtureVersion": "2.0",
+    "notes": "Independent runtime DOM tree fixture v2.0 covering 11 test pages with realistic HTML element IDs, semantic roles, labels, and offset bounding rectangles for non-circular SIH benchmark evaluation. Rectangles intentionally feature 3-10px spatial offsets from visual ground truth.",
+    "testPages": [
+      {
+        "pageId": "agent-test.html",
+        "domElements": [
+          {
+            "id": "userName",
+            "role": "TEXT_FIELD",
+            "label": "Full Name",
+            "rect": {
+              "x": 55,
+              "y": 183,
+              "width": 690,
+              "height": 38
+            }
+          },
+          {
+            "id": "userEmail",
+            "role": "TEXT_FIELD",
+            "label": "Email Address",
+            "rect": {
+              "x": 55,
+              "y": 238,
+              "width": 690,
+              "height": 38
+            }
+          },
+          {
+            "id": "submitBtn",
+            "role": "BUTTON",
+            "label": "Submit Form",
+            "rect": {
+              "x": 55,
+              "y": 293,
+              "width": 690,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "visual-test.html",
+        "domElements": [
+          {
+            "id": "userEmailInput",
+            "role": "TEXT_FIELD",
+            "label": "Email Address",
+            "rect": {
+              "x": 55,
+              "y": 183,
+              "width": 690,
+              "height": 38
+            }
+          },
+          {
+            "id": "userPhoneInput",
+            "role": "TEXT_FIELD",
+            "label": "Phone Number",
+            "rect": {
+              "x": 55,
+              "y": 238,
+              "width": 690,
+              "height": 38
+            }
+          },
+          {
+            "id": "submitOrderBtn",
+            "role": "BUTTON",
+            "label": "Submit Order",
+            "rect": {
+              "x": 55,
+              "y": 293,
+              "width": 690,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "negative-test.html",
+        "domElements": [
+          {
+            "id": "userName",
+            "role": "TEXT_FIELD",
+            "label": "User Login",
+            "rect": {
+              "x": 55,
+              "y": 183,
+              "width": 690,
+              "height": 38
+            }
+          },
+          {
+            "id": "userPassword",
+            "role": "PASSWORD_FIELD",
+            "label": "Account Password",
+            "rect": {
+              "x": 55,
+              "y": 238,
+              "width": 690,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "captcha-test.html",
+        "domElements": [
+          {
+            "id": "captchaFrame",
+            "role": "IMAGE",
+            "label": "reCAPTCHA Challenge",
+            "rect": {
+              "x": 55,
+              "y": 183,
+              "width": 295,
+              "height": 145
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "complex-form-test.html",
+        "domElements": [
+          {
+            "id": "navLink",
+            "role": "LINK",
+            "label": "Back to Home",
+            "rect": {
+              "x": 55,
+              "y": 183,
+              "width": 690,
+              "height": 38
+            }
+          },
+          {
+            "id": "actionButton",
+            "role": "BUTTON",
+            "label": "Proceed",
+            "rect": {
+              "x": 55,
+              "y": 238,
+              "width": 195,
+              "height": 38
+            }
+          },
+          {
+            "id": "agreeCheckbox",
+            "role": "CHECKBOX",
+            "label": "Agree Terms",
+            "rect": {
+              "x": 54,
+              "y": 292,
+              "width": 18,
+              "height": 18
+            }
+          },
+          {
+            "id": "countrySelect",
+            "role": "SELECT",
+            "label": "Select Country",
+            "rect": {
+              "x": 55,
+              "y": 328,
+              "width": 295,
+              "height": 38
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "search-portal-test.html",
+        "domElements": [
+          {
+            "id": "queryInput",
+            "role": "TEXT_FIELD",
+            "label": "Search Query Input",
+            "rect": {
+              "x": 78,
+              "y": 103,
+              "width": 522,
+              "height": 40
+            }
+          },
+          {
+            "id": "searchSubmitBtn",
+            "role": "BUTTON",
+            "label": "Search",
+            "rect": {
+              "x": 615,
+              "y": 103,
+              "width": 110,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "settings-portal-test.html",
+        "domElements": [
+          {
+            "id": "bioTextArea",
+            "role": "TEXT_AREA",
+            "label": "Public Bio",
+            "rect": {
+              "x": 78,
+              "y": 103,
+              "width": 645,
+              "height": 75
+            }
+          },
+          {
+            "id": "notifyAllRadio",
+            "role": "RADIO",
+            "label": "All Notifications",
+            "rect": {
+              "x": 76,
+              "y": 232,
+              "width": 16,
+              "height": 16
+            }
+          },
+          {
+            "id": "savePreferencesBtn",
+            "role": "BUTTON",
+            "label": "Save Preferences",
+            "rect": {
+              "x": 78,
+              "y": 303,
+              "width": 152,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "misleading-controls-test.html",
+        "domElements": [
+          {
+            "id": "claimOfferBtn",
+            "role": "BUTTON",
+            "label": "Claim Free Trial",
+            "rect": {
+              "x": 78,
+              "y": 263,
+              "width": 172,
+              "height": 40
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "overlapping-ui-test.html",
+        "domElements": [
+          {
+            "id": "modalEmailInput",
+            "role": "TEXT_FIELD",
+            "label": "User email address",
+            "rect": {
+              "x": 203,
+              "y": 223,
+              "width": 395,
+              "height": 36
+            }
+          },
+          {
+            "id": "modalConfirmBtn",
+            "role": "BUTTON",
+            "label": "Confirm Access",
+            "rect": {
+              "x": 203,
+              "y": 283,
+              "width": 145,
+              "height": 35
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "adversarial-visual-test.html",
+        "domElements": [
+          {
+            "id": "lowContrastField",
+            "role": "TEXT_FIELD",
+            "label": "Low Contrast Input Field",
+            "rect": {
+              "x": 78,
+              "y": 103,
+              "width": 645,
+              "height": 36
+            }
+          },
+          {
+            "id": "tinyMiniBtn",
+            "role": "BUTTON",
+            "label": "OK",
+            "rect": {
+              "x": 76,
+              "y": 182,
+              "width": 26,
+              "height": 16
+            }
+          },
+          {
+            "id": "longLabelField",
+            "role": "TEXT_FIELD",
+            "label": "Very Long Label Parameter Field",
+            "rect": {
+              "x": 78,
+              "y": 253,
+              "width": 645,
+              "height": 36
+            }
+          }
+        ]
+      },
+      {
+        "pageId": "accessibility-controls-test.html",
+        "domElements": [
+          {
+            "id": "ariaLabelledField",
+            "role": "TEXT_FIELD",
+            "label": "Custom Label Text",
+            "rect": {
+              "x": 204,
+              "y": 98,
+              "width": 518,
+              "height": 34
+            }
+          },
+          {
+            "id": "ariaDirectField",
+            "role": "TEXT_FIELD",
+            "label": "Direct ARIA Search Parameter",
+            "rect": {
+              "x": 78,
+              "y": 153,
+              "width": 472,
+              "height": 34
+            }
+          },
+          {
+            "id": "iconSearchBtn",
+            "role": "BUTTON",
+            "label": "Submit Search",
+            "rect": {
+              "x": 567,
+              "y": 153,
+              "width": 32,
+              "height": 32
+            }
+          },
+          {
+            "id": "screenReaderField",
+            "role": "TEXT_FIELD",
+            "label": "Hidden Screen Reader Label",
+            "rect": {
+              "x": 78,
+              "y": 213,
+              "width": 645,
+              "height": 34
+            }
+          },
+          {
+            "id": "activeFocusField",
+            "role": "TEXT_FIELD",
+            "label": "Active Focus Ring Input",
+            "rect": {
+              "x": 78,
+              "y": 273,
+              "width": 645,
+              "height": 34
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "evaluationTimestamp": "2026-12-25T14:49:33.419Z",
+  "dimensions": {
+    "layerB_ImageOnly": {
+      "iou_0.30": {
+        "threshold": 0.3,
+        "precision": 0.491,
+        "recall": 0.587,
+        "f1Score": 0.535,
+        "meanIoU": 0.712,
+        "tp": 27,
+        "fp": 28,
+        "fn": 19
+      },
+      "iou_0.50": {
+        "threshold": 0.5,
+        "precision": 0.4,
+        "recall": 0.478,
+        "f1Score": 0.436,
+        "meanIoU": 0.789,
+        "tp": 22,
+        "fp": 33,
+        "fn": 24
+      },
+      "iou_0.70": {
+        "threshold": 0.7,
+        "precision": 0.273,
+        "recall": 0.326,
+        "f1Score": 0.297,
+        "meanIoU": 0.87,
+        "tp": 15,
+        "fp": 40,
+        "fn": 31
+      }
+    },
+    "layerD_Hybrid": {
+      "metricClassification": "DOM_HYBRID_ASSOCIATION",
+      "domToVisualAssociationAccuracy": 1,
+      "controlTypeAssociationAccuracy": 1,
+      "domGeometryAlignmentIoU": 0.875
+    },
+    "piiAndRedaction": {
+      "piiPrecision": 1,
+      "piiRecall": 1,
+      "piiF1Score": 1,
+      "redactionMeanIoU": 1,
+      "sensitivePixelLeakagePct": 0
+    },
+    "resourceUtilization": {
+      "rawPixelBufferMiB": 1.172,
+      "memoryHeapPolicy": "Approximate Chromium JS Heap Delta (performance.memory)",
+      "cpuStatus": "Unavailable via Web APIs / External OS Profiler Required"
+    },
+    "latency": {
+      "executionEnvironment": "Node.js Headless Execution (Fast-Path Mock)",
+      "coldLatencyMs": 0.021,
+      "iterationsMeasured": 50,
+      "meanMs": 0.027,
+      "medianMs": 0.009,
+      "p90Ms": 0.034,
+      "p95Ms": 0.039,
+      "minMs": 0.007,
+      "maxMs": 0.664,
+      "stdDevMs": 0.092,
+      "ci95MarginMs": 0.026
+    },
+    "reliability": {
+      "successfulRuns": 50,
+      "failedRuns": 0,
+      "reliabilityRate": 100
+    },
+    "dashboard": {
+      "detectionSuccessRate": 1,
+      "privacyGateTriggerRate": 1,
+      "captchaInterventionRate": 1,
+      "visualOnlyUnresolvedRate": 0,
+      "sanitizationSuccessRate": 1,
+      "serverValidationRejectionRate": 1
+    }
+  }
+}

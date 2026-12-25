@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Overlapping UI Modal Overlay Test</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 32px; position: relative; }
+    .background-form { max-width: 700px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; filter: blur(2px); opacity: 0.6; }
+    .modal-overlay { position: fixed; top: 100px; left: 50%; transform: translateX(-50%); width: 450px; background: #334155; padding: 24px; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); z-index: 100; border: 1px solid #475569; }
+    input { width: 100%; padding: 10px; margin-bottom: 12px; background: #0f172a; border: 1px solid #64748b; border-radius: 6px; color: white; }
+    button { padding: 10px 18px; background: #ec4899; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="background-form">
+    <h2>Background Dashboard</h2>
+    <input type="text" id="bgSearch" value="Background Search Box">
+    <button id="bgBtn">Background Action</button>
+  </div>
+  <div class="modal-overlay" id="modalDialog">
+    <h3>Session Expired</h3>
+    <p>Please enter your email to refresh your session access token.</p>
+    <input type="text" id="modalEmailInput" placeholder="User email address...">
+    <button id="modalConfirmBtn">Confirm Access</button>
+  </div>
+</body>
+</html>

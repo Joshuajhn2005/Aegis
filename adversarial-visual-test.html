@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Adversarial Visual & Extreme Layout Test</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 32px; }
+    .card { max-width: 700px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; }
+    .low-contrast-input { width: 100%; padding: 10px; background: #1e293b; border: 1px solid #283548; color: #334155; margin-bottom: 16px; }
+    .tiny-button { padding: 2px 4px; font-size: 8px; background: #3b82f6; color: white; border: none; border-radius: 2px; }
+    .long-label-input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: white; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Edge Case Visual Layout Test</h2>
+    <label>Low Contrast Input Field:</label>
+    <input type="text" class="low-contrast-input" id="lowContrastField" value="Hidden contrast text">
+    
+    <label>Extremely Tiny Action Control:</label>
+    <div>
+      <button class="tiny-button" id="tinyMiniBtn">OK</button>
+    </div>
+    
+    <label>Very Long Label Parameter Field:</label>
+    <input type="text" class="long-label-input" id="longLabelField" placeholder="Enter configuration key value parameter for authentication endpoint settings...">
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Workshop booking demo</title>
+<style>
+  body { background: #eef2f7; color: #17253a; font: 17px/1.55 system-ui, sans-serif; margin: 0; }
+  main { max-width: 740px; margin: 5vh auto; padding: 28px; }
+  section, form { background: white; border: 1px solid #c6d1df; border-radius: 12px; padding: 22px; margin-bottom: 14px; }
+  h1, h2, p { margin-top: 0; }
+  label { display: block; margin: 12px 0; }
+  input, select, button { font: inherit; padding: 8px 12px; border-radius: 6px; }
+  input, select { border: 1px solid #647690; }
+  button { border: 0; background: #174e88; color: white; cursor: pointer; }
+  button:disabled { opacity: .6; }
+</style>
+<main>
+  <h1>Workshop booking demo</h1>
+  <p>Local simulation. All workshops and reservations on this page are fictional.</p>
+  <div id="workshops">
+    <section><h2>3D Printing Basics</h2><p>Saturday · Lab 1 · Free</p><button data-workshop="3D Printing Basics">Reserve 3D Printing Basics</button></section>
+    <section><h2>Build a Robot</h2><p>Sunday · Lab 2 · Free</p><button data-workshop="Build a Robot">Reserve Build a Robot</button></section>
+    <section><h2>Creative Coding</h2><p>Sunday · Lab 3 · Free</p><button data-workshop="Creative Coding">Reserve Creative Coding</button></section>
+  </div>
+  <form id="booking" hidden>
+    <h2 id="selected-workshop"></h2>
+    <label>Attendee <input autocomplete="off" id="attendee" required></label>
+    <label>Seats <select id="seats"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <button type="submit">Confirm demo reservation</button>
+  </form>
+  <section id="receipt" role="status" hidden></section>
+</main>
+<script>
+  const booking = document.getElementById('booking');
+  const workshop = document.getElementById('selected-workshop');
+  for (const button of document.querySelectorAll('[data-workshop]')) {
+    button.addEventListener('click', () => {
+      workshop.textContent = button.dataset.workshop;
+      document.getElementById('workshops').hidden = true;
+      booking.hidden = false;
+    });
+  }
+  booking.addEventListener('submit', event => {
+    event.preventDefault();
+    const attendee = document.getElementById('attendee').value;
+    const seats = document.getElementById('seats').value;
+    const receipt = document.getElementById('receipt');
+    const reference = crypto.randomUUID().slice(0, 8).toUpperCase();
+    receipt.textContent = `Demo reservation ${reference} · ${workshop.textContent} · ${seats} seat(s) · ${attendee}`;
+    booking.hidden = true;
+    receipt.hidden = false;
+  });
+</script>
+</html>

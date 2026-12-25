@@ -1,0 +1,19 @@
+# Environments and caches
+server/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build output, local models and machine-specific files
+dist/
+models/
+*.lnk
+*.log
+.env
+.claude/
+
+# Files the agent and the tests generate
+safe_drafts/
+scratch/desktop-python-cache-*/
+scratch/browser_latency_*.json
+scratch/*_results_20*.json
