@@ -7,6 +7,7 @@ Press Esc at any time to stop.
 import argparse
 import ctypes
 import os
+import re
 import sys
 import threading
 import time
@@ -67,7 +68,8 @@ def walk(root):
 
 
 def clean(text, limit):
-    return sanitize_text(text or "")[0][:limit]
+    text = re.sub("[\ue000-\uf8ff]", "", text or "")  # icon-font glyphs mean nothing to the model
+    return sanitize_text(text)[0][:limit]
 
 
 def control_value(control, limit=300):
@@ -303,7 +305,9 @@ def watch_escape(env, finished):
 
 def local_model(model, host):
     def ask(prompt, schema):
-        reply = query_ollama(prompt, model, host, require_local_only=True, plan_only=True, response_schema=schema)
+        # A first call loads the model, which can take well over a minute on a small GPU.
+        reply = query_ollama(prompt, model, host, require_local_only=True, plan_only=True, response_schema=schema,
+                             timeout=300)
         if not reply.get("success"):
             raise AgentError(MODEL_ERRORS.get(reply.get("code"), "The local model returned no usable answer."))
         return reply["output"]

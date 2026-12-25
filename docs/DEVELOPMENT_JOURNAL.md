@@ -1394,3 +1394,14 @@ Step 10A P0 Hardening successfully closes all release blockers, establishes mult
 - Added the see-act-check agent loop and a **Run as Agent** button.
 - Verified on real windows with scripted choices: Calculator computed 84; Notepad typing was garbled by the old and first new method, and was correct in eight straight runs after slowing to 50 ms per character.
 - Not verified: the loop with a real model. The installed Ollama had lost `lib\ollama` after an automatic update.
+
+
+## 2026-12-25 — Agent loop with a real local model
+
+- `qwen3:latest` (8B, 13 of 37 layers on a 4 GB GPU): the first call took 81 s, later steps 3 to 17 s. Agent calls now allow 300 s.
+- The reply schema now offers only actions and targets present on screen, and controls are chosen by name. The model had picked the wrong numbered button.
+- Added a short progress note before each action, and a history of what each step changed.
+- Switching to an already-open window the task did not mention, and closing windows, now need approval.
+- A Notepad typing task completed in 37 s. A Calculator multiplication did not: the model entered keys out of order.
+- Tried and dropped: planning all steps first (it planned Start menu steps), and reasoning mode (111 s for one step).
+- `qwen3-vl:2b` ignores `think: false` on Ollama 0.40.26 and returns no answer. `qwen2.5:1.5b` is fast but chose wrong buttons.

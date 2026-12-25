@@ -52,6 +52,8 @@ From a terminal:
 
 The default model is `qwen3:latest`. Set `AEGIS_AGENT_MODEL` to try another.
 
+On a 4 GB GPU, expect 5 to 10 seconds per step, and about 80 seconds for the first one while the model loads. Short tasks work, such as typing a note into a new Notepad tab. Longer ones can fail because the model loses its place: it did not complete a Calculator multiplication in testing.
+
 ### Local-only mode is required
 
 Every model request, including the browser planner's, is refused unless Ollama reports that its cloud features are off. Run this once, then quit Ollama from the tray and start it again.

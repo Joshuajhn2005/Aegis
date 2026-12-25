@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.dont_write_bytecode = True
 
-from agent_loop import AgentLoop, Element, Observation, assess_risk, parse_action, AgentError
+from agent_loop import AgentLoop, Element, Observation, assess_risk, parse_action, schema_for, AgentError
 
 
 def screen(**changes):
@@ -49,7 +49,7 @@ class LoopTests(unittest.TestCase):
         result = AgentLoop(env, replies({"action": "type", "element": 1, "text": "hello", "reason": "r"}, DONE)).run("write hello")
         self.assertEqual(result.status, "done")
         self.assertEqual([a["action"] for a in env.performed], ["type"])
-        self.assertIn("screen changed", result.history[0])
+        self.assertIn("now shows", result.history[0])
 
     def test_risky_action_is_not_performed_without_approval(self):
         env = FakeEnv()
@@ -81,6 +81,25 @@ class LoopTests(unittest.TestCase):
                     {"action": "run_command", "text": "del *"}):
             with self.subTest(raw=raw), self.assertRaises(AgentError):
                 parse_action(raw, screen())
+
+    def test_reply_format_offers_only_what_is_on_screen(self):
+        def options(obs):
+            return {o["properties"]["action"]["enum"][0]: o for o in schema_for(obs)["anyOf"]}
+
+        empty = options(Observation())
+        self.assertEqual(set(empty), {"open_app", "done", "give_up"})
+        self.assertIn("app", empty["open_app"]["required"])
+        full = options(screen())
+        self.assertEqual(full["click"]["properties"]["element"]["enum"],
+                         ["Text editor [1]", "Delete file [2]"])  # never the password field
+        self.assertEqual(full["type"]["properties"]["element"]["enum"], ["Text editor [1]"])
+        self.assertEqual(parse_action({"action": "click", "element": "Delete file [2]"}, screen())["element"], 2)
+
+    def test_switching_to_an_unmentioned_window_needs_approval(self):
+        obs = screen(windows=[(1, "Inbox - Mail", "chrome.exe"), (2, "Calculator", "applicationframehost.exe")])
+        self.assertIsNotNone(assess_risk("add two numbers", {"action": "switch_window", "window": 1}, obs))
+        self.assertIsNone(assess_risk("search in chrome", {"action": "switch_window", "window": 1}, obs))
+        self.assertIsNone(assess_risk("use calculator", {"action": "switch_window", "window": 2}, obs))
 
     def test_human_check_hands_over(self):
         env = FakeEnv(screen(texts=["Please verify you are human"]))

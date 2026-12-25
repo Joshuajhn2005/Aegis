@@ -10,7 +10,8 @@ OLLAMA_TIMEOUT_SECONDS = 90
 
 
 def query_ollama(prompt: str, model: str, host: str, images: list = None, *,
-                 require_local_only=False, plan_only=False, response_schema=None, cpu_only=False) -> dict:
+                 require_local_only=False, plan_only=False, response_schema=None, cpu_only=False,
+                 timeout=OLLAMA_TIMEOUT_SECONDS) -> dict:
     """
     Sends request to Ollama /api/generate endpoint.
     Extracts structured JSON from response or thinking fields.
@@ -52,7 +53,7 @@ def query_ollama(prompt: str, model: str, host: str, images: list = None, *,
 
     # Use plain HTTP to a literal loopback socket. No proxy or redirect handling.
     address = "::1" if endpoint.hostname == "::1" else "127.0.0.1"
-    connection = HTTPConnection(address, port, timeout=OLLAMA_TIMEOUT_SECONDS)
+    connection = HTTPConnection(address, port, timeout=timeout)
     try:
         if require_local_only:
             connection.request("GET", "/api/status")
