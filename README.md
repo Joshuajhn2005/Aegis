@@ -64,6 +64,8 @@ setx OLLAMA_NO_CLOUD 1
 
 The command center at `/app` needs the server's session token (**Settings → Server Session Token**) for every desktop request.
 
+`POST /desktop/action` runs one action with no approval step, so it is off by default. Set `AEGIS_ENABLE_DIRECT_ACTIONS=1` before starting the server only if you need it.
+
 ### Send a desktop search to Brave
 
 1. Restart FastAPI and reload the AegisBot extension. Save FastAPI's current token in the extension's **Planner settings** and enter the same token in Desktop's **Browser bridge token** field.

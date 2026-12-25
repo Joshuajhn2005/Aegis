@@ -162,7 +162,9 @@ class FixTests(unittest.TestCase):
             self.assertEqual(client.get("/desktop/token").status_code, 403)
             calc.assert_not_called()
             headers = {"X-Aegis-Token": main.ACTIVE_SESSION_TOKEN}
-            self.assertEqual(client.post("/desktop/action", json=body, headers=headers).status_code, 200)
+            self.assertEqual(client.post("/desktop/action", json=body, headers=headers).status_code, 403)
+            with patch.object(main, "ALLOW_DIRECT_ACTIONS", True):
+                self.assertEqual(client.post("/desktop/action", json=body, headers=headers).status_code, 200)
             self.assertEqual(client.get("/desktop/token", headers=headers).status_code, 404)
 
     def test_cloud_models_are_refused(self):

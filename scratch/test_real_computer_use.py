@@ -39,6 +39,7 @@ from desktop_controller import (
 from desktop_perception import desktop_perceiver, sanitize_text
 from multistep_planner import MultistepPlanner, StepState, multistep_executor
 from starlette.testclient import TestClient
+os.environ["AEGIS_ENABLE_DIRECT_ACTIONS"] = "1"  # the API tests call /desktop/action
 from server.main import app
 
 

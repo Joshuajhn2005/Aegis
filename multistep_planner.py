@@ -634,7 +634,7 @@ class MultistepExecutor:
         # Approval Gate
         # ---------------------------------------------------------------------
         if curr_step["type"] == "HUMAN_VERIFICATION_GATE":
-            if approved is None:
+            if approved is not True and approved is not False:
                 # Pause and request user approval
                 wf["status"] = StepState.AWAITING_APPROVAL
                 wf["pending_approval"] = {

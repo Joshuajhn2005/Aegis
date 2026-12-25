@@ -20,11 +20,13 @@ Engineering Principles:
 - Global Emergency Stop kill-switch halts all threads within milliseconds.
 """
 
+import ast
 import ctypes
 import ctypes.wintypes
 import hashlib
 import json
 import logging
+import operator
 import os
 import re
 import secrets
@@ -128,6 +130,31 @@ def validate_destination_path(filename: str, allowed_extensions: Tuple[str, ...]
         raise DesktopSecurityError("Path traversal attempt detected. Operation blocked.")
 
     return target_path
+
+
+_ARITHMETIC = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+               ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod,
+               ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+
+def evaluate_arithmetic(expression: str):
+    """Evaluate + - * / // % and brackets. Nothing else is accepted."""
+    def value(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in _ARITHMETIC:
+            return _ARITHMETIC[type(node.op)](value(node.left), value(node.right))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _ARITHMETIC:
+            return _ARITHMETIC[type(node.op)](value(node.operand))
+        raise ValueError("Unsupported expression.")
+    return value(ast.parse(expression, mode="eval").body)
+
+
+def spreadsheet_text(value: str) -> str:
+    """Keep untrusted text from being read by Excel as a formula."""
+    if value.startswith(("=", "+", "-", "@", "\t", "\r")) and not re.fullmatch(r"[+-]?\d+(\.\d+)?", value):
+        return "'" + value
+    return value
 
 
 class ApplicationLocator:
@@ -554,7 +581,8 @@ class DesktopController:
             return {"status": "skipped", "reason": "No text to type."}
 
         # Send text via UI Automation SendKeys (escapes special chars)
-        type_text(clean_text)
+        type_text(clean_text, check=self.emergency_stop.verify)
+        self.emergency_stop.verify()
         if append_enter:
             auto.SendKeys("{Enter}", waitTime=0.05)
 
@@ -655,7 +683,7 @@ class DesktopController:
         self.emergency_stop.verify()
         clean_expr = expression.strip()
         # Strictly allow numbers and basic math operators
-        if not re.fullmatch(r"[\d\s+\-*/().%]+", clean_expr):
+        if len(clean_expr) > 100 or "**" in clean_expr or not re.fullmatch(r"[\d\s+\-*/().%]+", clean_expr):
             raise DesktopSecurityError("Invalid math expression. Only numbers and basic operators (+, -, *, /, %) allowed.")
 
         # Launch Calculator
@@ -664,8 +692,7 @@ class DesktopController:
 
         # Evaluate safely in Python sandbox for verified result
         try:
-            safe_dict = {"__builtins__": None}
-            res_val = eval(clean_expr, safe_dict, {})
+            res_val = evaluate_arithmetic(clean_expr)
         except Exception as e:
             res_val = f"Error: {e}"
 
@@ -884,14 +911,14 @@ class DesktopController:
             for col_idx, h in enumerate(headers, start=1):
                 clean_h, _ = sanitize_text(str(h))
                 cell = ws.Cells(1, col_idx)
-                cell.Value = clean_h
+                cell.Value = spreadsheet_text(clean_h)
                 cell.Font.Bold = True
 
             # Write Rows
             for row_idx, row in enumerate(rows, start=2):
                 for col_idx, val in enumerate(row, start=1):
                     clean_val, _ = sanitize_text(str(val))
-                    ws.Cells(row_idx, col_idx).Value = clean_val
+                    ws.Cells(row_idx, col_idx).Value = spreadsheet_text(clean_val)
 
             wb.SaveAs(str(target_path))
             wb.Close(SaveChanges=False)
