@@ -98,7 +98,7 @@ Extract the [official Vosk small English model](https://alphacephei.com/vosk/mod
 
 ## 2. Supported Environments & Prerequisites
 
-- **Host Operating Systems**: Windows 10/11, macOS 12+, Ubuntu 22.04+ LTS
+- **Host Operating Systems**: Windows 10/11. The browser extension and planner server also run on macOS and Linux; the desktop companion needs Windows
 - **Browsers Supported**: Chromium-based browsers (Brave v1.60+, Google Chrome v120+, Microsoft Edge v120+) with Manifest V3 support
 - **Local Model Serving**: [Ollama](https://ollama.com/) running locally (`http://127.0.0.1:11434`)
 - **Recommended Planning Model**: `qwen3-vl:2b` (the server default)
@@ -127,6 +127,8 @@ Run these commands from the AegisBot folder in PowerShell.
 $env:AEGIS_ALLOWED_EXTENSION_ID = 'paste-your-extension-id-here'
 .\server\venv\Scripts\python.exe -B -m uvicorn server.main:app --host 127.0.0.1 --port 8000
 ```
+
+The server plans with Ollama and reports an error if Ollama cannot answer. Set `AEGIS_AI_PROVIDER=deterministic` to use the built-in rule-based planner instead, or `AEGIS_OLLAMA_FALLBACK=1` to use it only when Ollama fails.
 
 Copy the session token printed when the server starts. Open AegisBot from the toolbar, expand **Planner settings**, paste the token, and select **Save**. Update the saved token after a server restart if the server generates a new one.
 

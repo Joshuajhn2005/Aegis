@@ -1,4 +1,6 @@
 """Regression tests for approval, direct actions, the event loop, arithmetic and typed text."""
+import hashlib
+import json
 import os
 import sys
 import threading
@@ -12,7 +14,7 @@ os.environ["AEGIS_ENV"] = "test"
 from starlette.testclient import TestClient
 
 from desktop_controller import DesktopSecurityError, desktop_controller, evaluate_arithmetic, spreadsheet_text
-from multistep_planner import multistep_executor
+from multistep_planner import MultistepPlanner, multistep_executor
 from server import main
 
 HEADERS = {"x-aegis-token": main.ACTIVE_SESSION_TOKEN}
@@ -77,6 +79,39 @@ class SafetyFixes(unittest.TestCase):
         self.assertFalse(allowed("trains; search", "search for trains"))
         self.assertTrue(allowed("train schedules", "Search for train schedules."))
         self.assertTrue(allowed("schedules train", "Search for train schedules"))
+
+    def test_unquoted_text_is_kept_whole(self):
+        for command, text, filename in (
+            ("write hello world and save it as a.txt", "hello world", "a.txt"),
+            ("write hello world", "hello world", None),
+            ("write how to save money, then save it as b.txt.", "how to save money", "b.txt"),
+            ("write bread and save money", "bread and save money", None),
+            ("open notepad and write 'hi there' and save it as c.txt in my selected folder", "hi there", "c.txt"),
+        ):
+            params = MultistepPlanner.parse_multistep_plan(command)["steps"][1]["params"]
+            self.assertEqual(params["text"], text, command)
+            if filename:
+                self.assertEqual(params["filename"], filename, command)
+
+    def test_ordinary_searches_are_not_read_as_code(self):
+        elements = {"f": {"role": "TEXT_FIELD", "rep": "TEXT_FIELD"}}
+        for text in ("import duties", "pdfs. guide"):
+            plan = [{"type": "FOCUS", "target": {"id": "f"}}, {"type": "TYPE", "target": {"id": "f"}, "text": text}]
+            self.assertTrue(main.validate_model_plan(plan, elements, f"search for {text}")["valid"], text)
+        injected = [{"type": "FOCUS", "target": {"id": "f"}},
+                    {"type": "TYPE", "target": {"id": "f"}, "text": "import os"}]
+        self.assertFalse(main.validate_model_plan(injected, elements, "search for trains")["valid"])
+
+    def test_decimals_are_not_phone_numbers(self):
+        self.assertEqual(main.validate_sanitized_payload('{"iou": 0.8571428571428571}', {"iou": 0.8571428571428571}), "")
+        self.assertIn("phone", main.validate_sanitized_payload('{"a": "call 9876543210"}', {"a": "call 9876543210"}))
+
+    def test_receipt_checksum_covers_the_steps(self):
+        receipt = desktop_controller.generate_activity_receipt("t", [{"step_id": 1}], True)
+        signature = receipt.pop("signature")
+        receipt["steps"] = []
+        changed = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
+        self.assertNotEqual(signature, changed)
 
 
 if __name__ == "__main__":

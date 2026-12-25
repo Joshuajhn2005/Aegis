@@ -520,8 +520,8 @@
     box.className = 'activity-receipt-box';
     box.innerHTML = `
       <div class="receipt-header">
-        <span>🔐 CRYPTOGRAPHIC ACTIVITY RECEIPT</span>
-        <span>SHA-256 VERIFIED</span>
+        <span>🔐 ACTIVITY RECEIPT</span>
+        <span>SHA-256 CHECKSUM</span>
       </div>
       <div class="receipt-json">${escapeHtml(JSON.stringify(receipt, null, 2))}</div>
     `;

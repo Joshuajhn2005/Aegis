@@ -345,7 +345,7 @@ class AIProviderManager:
     with automatic deterministic fallback.
     """
     def __init__(self):
-        self.configured_provider = os.getenv("AEGIS_AI_PROVIDER", "deterministic").lower()
+        self.configured_provider = os.getenv("AEGIS_AI_PROVIDER", "ollama").lower()
         self.ollama_model = os.getenv("AEGIS_LLM_MODEL", "qwen3-vl:2b")
         self.ollama_host = os.getenv("AEGIS_OLLAMA_HOST", "http://127.0.0.1:11434")
         self.cpu_only = os.getenv("AEGIS_OLLAMA_CPU_ONLY") == "1"
