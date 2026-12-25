@@ -537,6 +537,7 @@
     }
     if (elem.ariaLabel) return cleanText(elem.ariaLabel);
     if (elem.placeholder) return cleanText(elem.placeholder);
+    if (buttonCaption(elem)) return cleanText(buttonCaption(elem));
     if (['button', 'a'].includes(elem.tagName.toLowerCase())) return cleanText(elem.textContent);
     return '';
   }
@@ -591,21 +592,36 @@
     return entropy;
   }
 
+  // An <input> button shows its value as the caption. No other input value is ever read.
+  function buttonCaption(elem) {
+    const type = (elem.getAttribute('type') || '').toLowerCase();
+    return elem.tagName.toLowerCase() === 'input' && ['button', 'submit', 'reset', 'image'].includes(type)
+      ? elem.getAttribute('value') || elem.getAttribute('alt') || '' : '';
+  }
+
+  function actionText(elem) {
+    return [elem.textContent, elem.getAttribute('aria-label'), elem.getAttribute('title'), buttonCaption(elem)]
+      .join(' ').replace(/\s+/g, ' ').toLowerCase();
+  }
+
   function isCriticalAction(elem, action) {
     if (!elem) return false;
-    const text = [elem.textContent, elem.getAttribute('aria-label'), elem.getAttribute('title')].join(' ').toLowerCase();
+    const text = actionText(elem);
     const criticalKeywords = ['pay now', 'make payment', 'transfer money', 'purchase now', 'buy now', 'change password', 'reset password', 'delete account'];
-    return criticalKeywords.some(kw => text.includes(kw));
+    return criticalKeywords.some(kw => text.includes(kw)) ||
+      /\b(?:confirm (?:and pay|payment)|complete (?:payment|purchase)|send money|transfer funds)\b/.test(text) ||
+      /\bpay\b\s*(?:₹|\$|€|£|rs\.?|inr|usd|eur|gbp)?\s*\d/.test(text);
   }
 
   function isHighImpactAction(elem, action) {
     if (!elem) return false;
     const typeAttr = (elem.getAttribute('type') || '').toLowerCase();
-    const text = [elem.textContent, elem.getAttribute('aria-label'), elem.getAttribute('title')].join(' ').toLowerCase();
+    const text = actionText(elem);
     if (['submit', 'reset'].includes(elem.type || typeAttr)) return true;
     if (elem.tagName.toLowerCase() === 'a') return true;
     const highImpactKeywords = ['submit', 'place order', 'delete', 'remove', 'publish', 'send message', 'confirm order', 'save', 'apply', 'send'];
-    return highImpactKeywords.some(kw => text.includes(kw));
+    return highImpactKeywords.some(kw => text.includes(kw)) ||
+      /\b(?:pay|payment|buy|purchase|check ?out|order|subscribe|unsubscribe|book|transfer|donate|confirm)\b/.test(text);
   }
 
   function isElementVisible(elem) {

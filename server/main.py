@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import secrets
+import threading
 import time
 from pathlib import Path
 from urllib.parse import urlparse
@@ -892,9 +893,12 @@ def validate_model_plan(actions_raw: list, valid_elements_map: dict, user_task: 
                 task_clean = user_task.strip().lower()
                 text_clean = text.strip().lower()
                 task_origin_pass = True
-                if text_clean and text_clean not in task_clean:
-                    text_words = [w for w in re.split(r'\W+', text_clean) if w]
-                    if not all(w in task_clean for w in text_words):
+                whole_phrase = rf'(?<!\w){re.escape(text_clean)}(?!\w)'
+                if text_clean and not re.search(whole_phrase, task_clean):
+                    # Otherwise every word and punctuation mark must appear in the task.
+                    text_words = re.findall(r'\w+', text_clean)
+                    if (not text_words or not set(text_words) <= set(re.findall(r'\w+', task_clean))
+                            or not set(re.findall(r'[^\w\s]', text_clean)) <= set(task_clean)):
                         task_origin_pass = False
 
                 if not task_origin_pass:
@@ -1071,13 +1075,28 @@ except ImportError:
     from desktop_controller import desktop_controller, emergency_stop, DesktopSecurityError, EmergencyStopTriggered
     from desktop_perception import desktop_perceiver
     from multistep_planner import multistep_executor, MultistepPlanner
+import uiautomation as auto
+
+
+# One desktop operation at a time. Stop, reset and cancel never wait for this lock.
+desktop_lock = threading.Lock()
+# /desktop/action runs a single action with no approval step, so it is off unless asked for.
+ALLOW_DIRECT_ACTIONS = os.getenv("AEGIS_ENABLE_DIRECT_ACTIONS") == "1"
+
+
+async def run_desktop(function, *args):
+    """Run blocking desktop work off the event loop so /desktop/stop can still be received."""
+    def work():
+        with desktop_lock, auto.UIAutomationInitializerInThread():
+            return function(*args)
+    return await run_in_threadpool(work)
 
 
 @app.get("/desktop/status")
 async def get_desktop_status(request: Request):
     """Returns genuine status of connected desktop automation engine."""
-    active = desktop_perceiver.get_active_window_info()
-    open_wins = desktop_perceiver.list_approved_open_windows()
+    active, open_wins = await run_in_threadpool(
+        lambda: (desktop_perceiver.get_active_window_info(), desktop_perceiver.list_approved_open_windows()))
     return {
         "status": "connected",
         "agent": "AegisBot Desktop Companion v0.11.0",
@@ -1093,7 +1112,10 @@ async def get_desktop_status(request: Request):
 @app.get("/desktop/perceive")
 async def get_desktop_perception(request: Request):
     """Returns structured on-device accessibility inspection of the active window."""
-    controls = desktop_perceiver.perceive_active_window_controls(max_elements=40)
+    def work():
+        with auto.UIAutomationInitializerInThread():
+            return desktop_perceiver.perceive_active_window_controls(max_elements=40)
+    controls = await run_in_threadpool(work)
     return controls
 
 
@@ -1118,10 +1140,10 @@ async def execute_desktop_task(request: Request):
 
     try:
         if wf_id:
-            res = multistep_executor.advance_workflow(wf_id, approved=approved)
+            res = await run_desktop(multistep_executor.advance_workflow, wf_id, approved)
             return res
         elif command:
-            res = multistep_executor.start_workflow(command)
+            res = await run_desktop(multistep_executor.start_workflow, command)
             return res
         else:
             raise HTTPException(status_code=400, detail="Must provide 'command' or 'workflow_id'.")
@@ -1134,37 +1156,44 @@ async def execute_desktop_task(request: Request):
 @app.post("/desktop/action")
 async def execute_direct_desktop_action(request: Request):
     """Executes a single validated desktop action."""
+    if not ALLOW_DIRECT_ACTIONS:
+        raise HTTPException(status_code=403, detail="Direct desktop actions are disabled. Use /desktop/execute, "
+                            "or set AEGIS_ENABLE_DIRECT_ACTIONS=1 to run actions without approval.")
     body = await request.json()
     action = body.get("action")
     params = body.get("params", {})
 
+    def perform():
+            if action == "launch_app":
+                res = desktop_controller.launch_application(params.get("app"))
+            elif action == "write_notepad":
+                res = desktop_controller.notepad_write_and_save(params.get("text", ""), params.get("filename", "note.txt"))
+            elif action == "calculate":
+                res = desktop_controller.calculator_compute(params.get("expression", "0"))
+            elif action == "browser_search":
+                res = desktop_controller.browser_search(params.get("query", ""), params.get("browser", "chrome"))
+            elif action == "open_explorer":
+                res = desktop_controller.file_explorer_open(params.get("subfolder"))
+            elif action == "word_create":
+                res = desktop_controller.word_create_document(params.get("title", ""), params.get("text", ""), params.get("filename", "doc.docx"))
+            elif action == "excel_create":
+                res = desktop_controller.excel_create_sheet(params.get("title", ""), params.get("headers", []), params.get("rows", []), params.get("filename", "sheet.xlsx"))
+            elif action == "powerpoint_create":
+                res = desktop_controller.powerpoint_create_presentation(params.get("title", ""), params.get("bullet_points", []), params.get("filename", "pres.pptx"))
+            elif action == "window_state":
+                res = desktop_controller.set_window_state(params.get("state", "restore"), params.get("hwnd"))
+            elif action == "click":
+                res = desktop_controller.click_element_by_name_or_type(params.get("target_name"), params.get("control_type"))
+            elif action == "type":
+                res = desktop_controller.type_into_active_window(params.get("text", ""), params.get("enter", False))
+            elif action == "shortcut":
+                res = desktop_controller.send_keyboard_shortcut(params.get("shortcut", "enter"))
+            else:
+                raise HTTPException(status_code=400, detail=f"Unsupported desktop action: {action}")
+            return res
+
     try:
-        if action == "launch_app":
-            res = desktop_controller.launch_application(params.get("app"))
-        elif action == "write_notepad":
-            res = desktop_controller.notepad_write_and_save(params.get("text", ""), params.get("filename", "note.txt"))
-        elif action == "calculate":
-            res = desktop_controller.calculator_compute(params.get("expression", "0"))
-        elif action == "browser_search":
-            res = desktop_controller.browser_search(params.get("query", ""), params.get("browser", "chrome"))
-        elif action == "open_explorer":
-            res = desktop_controller.file_explorer_open(params.get("subfolder"))
-        elif action == "word_create":
-            res = desktop_controller.word_create_document(params.get("title", ""), params.get("text", ""), params.get("filename", "doc.docx"))
-        elif action == "excel_create":
-            res = desktop_controller.excel_create_sheet(params.get("title", ""), params.get("headers", []), params.get("rows", []), params.get("filename", "sheet.xlsx"))
-        elif action == "powerpoint_create":
-            res = desktop_controller.powerpoint_create_presentation(params.get("title", ""), params.get("bullet_points", []), params.get("filename", "pres.pptx"))
-        elif action == "window_state":
-            res = desktop_controller.set_window_state(params.get("state", "restore"), params.get("hwnd"))
-        elif action == "click":
-            res = desktop_controller.click_element_by_name_or_type(params.get("target_name"), params.get("control_type"))
-        elif action == "type":
-            res = desktop_controller.type_into_active_window(params.get("text", ""), params.get("enter", False))
-        elif action == "shortcut":
-            res = desktop_controller.send_keyboard_shortcut(params.get("shortcut", "enter"))
-        else:
-            raise HTTPException(status_code=400, detail=f"Unsupported desktop action: {action}")
+        res = await run_desktop(perform)
         return {"status": "ok", "action": action, "result": res}
     except DesktopSecurityError as e:
         raise HTTPException(status_code=403, detail=str(e))

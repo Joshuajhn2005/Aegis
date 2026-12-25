@@ -894,11 +894,20 @@ document.addEventListener('DOMContentLoaded', () => {
       return reference;
     };
 
+    const unquote = value => value.trim().replace(/^(['"])(.*)\1$/, '$2');
+    // Redacting too much is safer than too little: after "is", "to" or ":" the whole clause is private.
+    const labelledSecret = /\b(password|passcode|passwd|pwd|secret|token|api[_ -]?key|full name|street address|date of birth)\b(?:((?:(?:\s+(?:for|of|on)\s+[^\s,;:=]+){0,3}?(?:\s+(?:is|was|to|as)\b)?\s*[:=]\s*|(?:\s+(?:for|of|on)\s+[^\s,;:=]+){0,3}?\s+(?:is|was|to|as)\s+))("[^"\n]*"|'[^'\n]*'|[^\n]+?(?=[,;]\s|\s+(?:and|then)\s|[.!?,;]?$))|(\s+)("[^"\n]+"|'[^'\n]+'|[^\s,;]+))/gim;
+
     safeTask = safeTask
-      .replace(/\b(password|passcode|secret|token|api[_ -]?key|full name|street address|date of birth)\s*[:=]\s*("[^"]+"|'[^']+'|[^\n,;]+)/gi,
-        (_, label, value) => `${label}: ${protect(value.trim().replace(/^(['"])(.*)\1$/, '$2'))}`)
-      .replace(/\b(password|passcode|secret|token|api[_ -]?key)\s+("[^"]+"|'[^']+'|[^\s,;]+)/gi,
-        (_, label, value) => `${label} ${protect(value.replace(/^(['"])(.*)\1$/, '$2'))}`)
+      .replace(/("[^"\n]+"|'[^'\n]+'|[^\s,;]+)(?=\s+as\s+(?:(?:the|my|your)\s+)?(?:password|passcode|passwd|pwd|secret|token|api[_ -]?key)\b)/gi,
+        value => protect(unquote(value)))
+      .replace(labelledSecret, (match, label, connector, value, gap, word) => {
+        if (connector !== undefined) return `${label}${connector}${protect(unquote(value))}`;
+        if (/^(?:full name|street address|date of birth)$/i.test(label) || /^(?:LOCAL_SECRET_|as$)/i.test(word)) return match;
+        return `${label}${gap}${protect(unquote(word))}`;
+      })
+      .replace(/\b(otp|pin|cvv|one[- ]time code)\b((?:\s+(?:is|was|code|number))*\s*[:=]?\s*)(\d{3,8})\b/gi,
+        (_, label, between, digits) => `${label}${between}${protect(digits)}`)
       .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, protect)
       .replace(/\+?\d(?:[ ().-]?\d){9,14}\b/g, protect)
       .replace(/\b(?:sk[-_]|ghp_|AIza)[A-Za-z0-9_-]{8,}\b/g, protect);
